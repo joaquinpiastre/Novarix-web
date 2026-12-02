@@ -33,6 +33,9 @@ export async function startTrendJobs(): Promise<void> {
     await enforceYoutubeRetention();
     await notifyUpcomingCommercialDates();
     await cleanupPendingUploads();
+    // Adjuntos del asistente que se subieron y no se mandaron.
+    const { cleanupUnsentAttachments } = await import("@/lib/ai/attachments");
+    await cleanupUnsentAttachments().catch((err) => log.error("assistant attachments cleanup failed", { err: String(err) }));
   });
   await boss.schedule(TREND_MAINTENANCE_JOB, "30 7 * * *", {}, { tz: "America/Argentina/Mendoza" });
 
