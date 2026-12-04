@@ -30,6 +30,8 @@ const FALLBACK_SCOPES = [
   "instagram_basic",
   "instagram_manage_insights",
   "ads_read",
+  // Crear y manejar campañas desde el panel (Campañas IA).
+  "ads_management",
   "business_management",
 ];
 

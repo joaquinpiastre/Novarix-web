@@ -25,6 +25,11 @@ export async function register() {
     startTrendJobs().catch((err) => {
       console.error(JSON.stringify({ level: "error", msg: "startTrendJobs failed", err: String(err) }));
     });
+
+    const { startAdsJobs } = await import("./lib/jobs/adsJobs");
+    startAdsJobs().catch((err) => {
+      console.error(JSON.stringify({ level: "error", msg: "startAdsJobs failed", err: String(err) }));
+    });
   }
 
   if (process.env.NEXT_RUNTIME === "edge") {

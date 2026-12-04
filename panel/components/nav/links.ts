@@ -19,6 +19,7 @@ import {
   Lightbulb,
   Gauge,
   FolderOpen,
+  Megaphone,
   type LucideIcon,
 } from "lucide-react";
 
@@ -51,6 +52,12 @@ export const NAV_LINKS: NavLink[] = [
     label: "Marketing",
     icon: TrendingUp,
     permission: "marketing.view_all",
+  },
+  {
+    href: "/marketing/campanas",
+    label: "Campañas IA",
+    icon: Megaphone,
+    permission: "ads.manage",
   },
   {
     href: "/calendar",

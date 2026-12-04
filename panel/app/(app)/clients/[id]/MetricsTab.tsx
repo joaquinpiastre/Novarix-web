@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { META_CONNECT_MESSAGES } from "@/lib/meta/oauthState";
@@ -319,8 +321,10 @@ export function MetricsTab({
   metricsReports,
   alerts,
   metaOAuthEnabled,
+  canManageAds = false,
 }: {
   metaOAuthEnabled: boolean;
+  canManageAds?: boolean;
   clientId: string;
   clientName: string;
   connections: MetaConnection[];
@@ -333,6 +337,19 @@ export function MetricsTab({
   return (
     <div className="flex flex-col gap-5">
       <ConnectStatusBanner />
+      {canManageAds && assets.some((a) => a.asset_type === "ad_account") && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
+          <span className="text-text-primary">Armá una campaña de Meta Ads con IA para este cliente.</span>
+          <span className="flex gap-3">
+            <Link href={`/marketing/campanas?cliente=${clientId}`} className="text-text-muted hover:text-text-primary">
+              Ver campañas
+            </Link>
+            <Link href={`/marketing/campanas/nueva?cliente=${clientId}`} className="font-medium text-accent hover:underline">
+              Nueva campaña con IA
+            </Link>
+          </span>
+        </div>
+      )}
       <AlertsCard clientId={clientId} alerts={alerts} />
       {connections.length === 0 ? (
         <ConnectForm clientId={clientId} oauthEnabled={metaOAuthEnabled} />

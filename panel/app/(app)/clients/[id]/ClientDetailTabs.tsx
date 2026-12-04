@@ -866,6 +866,7 @@ export function ClientDetailTabs({
         socialOverview={socialOverview}
         metricsReports={metricsReports}
         alerts={alerts}
+        canManageAds={can(access.profile, "ads.manage")}
       />
     ),
   });

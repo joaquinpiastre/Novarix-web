@@ -40,7 +40,10 @@ export type Permission =
   | "clients.delete"
   // Accesos (usuarios y contraseñas) de las cuentas de cada cliente.
   // marketing: solo de sus clientes asignados (requireClientAccess).
-  | "credentials.view";
+  | "credentials.view"
+  // Campañas de Meta Ads armadas y manejadas por la IA (/marketing/campanas).
+  // Gastan plata real del cliente: solo admin y marketing_admin.
+  | "ads.manage";
 
 // Lista explícita de todos los permisos que existen. Se usa en los tests
 // para verificar que ninguno quede sin un caso que lo ejercite (ver
@@ -69,6 +72,7 @@ export const ALL_PERMISSIONS: Permission[] = [
   "library.use",
   "clients.delete",
   "credentials.view",
+  "ads.manage",
 ];
 
 const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -95,6 +99,7 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "library.use",
     "clients.delete",
     "credentials.view",
+    "ads.manage",
   ],
   // Ve y gestiona clientes/servicios/equipo y metricas de marketing de TODOS
   // los clientes, pero no sueldos, no cobros de software, no gestion de
@@ -113,6 +118,7 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "tasks.update_status",
     "library.use",
     "credentials.view",
+    "ads.manage",
   ],
   // Gestiona proyectos y activos tecnicos de todos los clientes
   // (dominio/hosting/SSL, bots de GHL) -- es el area tecnica. Los tickets

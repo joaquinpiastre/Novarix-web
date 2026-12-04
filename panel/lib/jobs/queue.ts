@@ -14,6 +14,8 @@ export const TREND_SEARCH_JOB = "trend-search";
 export const TREND_ALERTS_JOB = "trend-saved-search-alerts";
 export const TREND_MAINTENANCE_JOB = "trend-maintenance-daily";
 export const TREND_RESUME_JOB = "trend-resume-stale";
+export const ADS_BUILD_JOB = "ads-build";
+export const ADS_AUTOPILOT_JOB = "ads-autopilot-daily";
 
 let starting: Promise<PgBoss> | null = null;
 
@@ -44,6 +46,8 @@ export async function getBoss(): Promise<PgBoss> {
     await boss.createQueue(TREND_ALERTS_JOB);
     await boss.createQueue(TREND_MAINTENANCE_JOB);
     await boss.createQueue(TREND_RESUME_JOB);
+    await boss.createQueue(ADS_BUILD_JOB);
+    await boss.createQueue(ADS_AUTOPILOT_JOB);
     global.__pgBoss = boss;
     log.info("pg-boss iniciado");
     return boss;
