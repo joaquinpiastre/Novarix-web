@@ -53,12 +53,26 @@ export async function uploadObject(
   );
 }
 
+/**
+ * Nombre del archivo para el navegador. Los nombres con acentos o ñ van en
+ * filename* (RFC 5987); filename queda como respaldo solo con ASCII.
+ */
+export function contentDisposition(type: "attachment" | "inline", filename: string): string {
+  const ascii = filename
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7e]/g, "_")
+    .replace(/["\\]/g, "");
+  const encoded = encodeURIComponent(filename).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `${type}; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
 export async function getSignedDownloadUrl(key: string, filename: string): Promise<string> {
   const client = getClient();
   const command = new GetObjectCommand({
     Bucket: getBucketName(),
     Key: key,
-    ResponseContentDisposition: `attachment; filename="${filename.replace(/"/g, "")}"`,
+    ResponseContentDisposition: contentDisposition("attachment", filename),
   });
   return getSignedUrl(client, command, { expiresIn: 300 });
 }
@@ -104,7 +118,7 @@ export async function getSignedInlineUrl(key: string, filename: string, contentT
   const command = new GetObjectCommand({
     Bucket: getBucketName(),
     Key: key,
-    ResponseContentDisposition: `inline; filename="${filename.replace(/"/g, "")}"`,
+    ResponseContentDisposition: contentDisposition("inline", filename),
     ResponseContentType: contentType,
   });
   return getSignedUrl(getClient(), command, { expiresIn });

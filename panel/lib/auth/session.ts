@@ -13,13 +13,17 @@ export function verifyPassword(password: string, hash: string): boolean {
   return bcrypt.compareSync(password, hash);
 }
 
-export async function createSession(userId: string): Promise<{ token: string; expiresAt: Date }> {
+export async function createSession(
+  userId: string,
+  opts: { impersonatorId?: string; durationMs?: number } = {}
+): Promise<{ token: string; expiresAt: Date }> {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
-  await query("insert into sessions (id, user_id, expires_at) values ($1, $2, $3)", [
+  const expiresAt = new Date(Date.now() + (opts.durationMs ?? SESSION_DURATION_MS));
+  await query("insert into sessions (id, user_id, expires_at, impersonator_id) values ($1, $2, $3, $4)", [
     token,
     userId,
     expiresAt,
+    opts.impersonatorId ?? null,
   ]);
   return { token, expiresAt };
 }
@@ -28,12 +32,24 @@ export async function destroySession(token: string): Promise<void> {
   await query("delete from sessions where id = $1", [token]);
 }
 
-export async function getUserIdForSession(token: string): Promise<string | null> {
-  const row = await queryOne<{ user_id: string }>(
-    "select user_id from sessions where id = $1 and expires_at > now()",
+export interface SessionRecord {
+  userId: string;
+  expiresAt: Date;
+  /** Admin que entró al perfil de esta persona (null en una sesión normal). */
+  impersonatorId: string | null;
+}
+
+export async function getSession(token: string): Promise<SessionRecord | null> {
+  const row = await queryOne<{ user_id: string; expires_at: Date | string; impersonator_id: string | null }>(
+    "select user_id, expires_at, impersonator_id from sessions where id = $1 and expires_at > now()",
     [token]
   );
-  return row?.user_id ?? null;
+  // La base devuelve las fechas como texto (ver lib/db): se pasa a Date para las cookies.
+  return row ? { userId: row.user_id, expiresAt: new Date(row.expires_at), impersonatorId: row.impersonator_id } : null;
+}
+
+export async function getUserIdForSession(token: string): Promise<string | null> {
+  return (await getSession(token))?.userId ?? null;
 }
 
 /**

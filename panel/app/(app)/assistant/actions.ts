@@ -6,6 +6,7 @@ import { query } from "@/lib/db";
 import { requirePermission } from "@/lib/auth/requirePermission";
 import { attachmentsForConversation, deleteConversationAttachments } from "@/lib/ai/attachments";
 import { loadConversation, toChatEntries, type ChatEntry } from "@/lib/ai/agent";
+import { deleteConversationDocuments } from "@/lib/docs/store";
 
 export interface ConversationListItem {
   id: string;
@@ -20,6 +21,7 @@ export async function deleteConversation(id: string): Promise<void> {
   const { userId } = await requirePermission("ai.use");
   if (!idSchema.safeParse(id).success) return;
   await deleteConversationAttachments(userId, id);
+  await deleteConversationDocuments(userId, id);
   await query("delete from ai_conversations where id = $1 and profile_id = $2", [id, userId]);
   revalidatePath("/assistant");
 }

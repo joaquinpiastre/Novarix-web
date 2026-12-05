@@ -6,10 +6,10 @@ import { Card, CardTitle } from "@/components/ui/Card";
 import { CommandPalette } from "@/components/search/CommandPalette";
 import type { NotificationRow } from "@/lib/types/domain";
 import { ChangePasswordForm } from "./account/ChangePasswordForm";
-import { signOut } from "./actions";
+import { returnToMyAccount, signOut } from "./actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { profile } = await getSessionProfile();
+  const { profile, impersonator } = await getSessionProfile();
 
   // Los usuarios de portal tienen su propio layout, separado del interno.
   if (profile.role === "client") redirect("/portal");
@@ -18,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // reseteo hecho por un admin) antes de dejar ver cualquier otra pantalla,
   // sin importar que URL se haya pedido. No se toca middleware.ts porque no
   // puede validar la sesion contra la base (ver getSessionProfile.ts).
-  if (profile.must_change_password) {
+  if (profile.must_change_password && !impersonator) {
     return (
       <div className="flex min-h-dvh items-center justify-center px-4">
         <Card className="w-full max-w-sm">
@@ -41,7 +41,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <>
-      <AppShell profile={profile} notifications={notifications} signOut={signOut}>
+      <AppShell
+        profile={profile}
+        notifications={notifications}
+        signOut={signOut}
+        impersonator={impersonator}
+        returnToMyAccount={returnToMyAccount}
+      >
         {children}
       </AppShell>
       <CommandPalette />

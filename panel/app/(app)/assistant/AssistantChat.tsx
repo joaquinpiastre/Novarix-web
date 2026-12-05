@@ -9,6 +9,8 @@ import {
   ChevronDown,
   Copy,
   Download,
+  ExternalLink,
+  FileDown,
   FileSpreadsheet,
   FileText,
   Globe,
@@ -23,7 +25,7 @@ import {
   TriangleAlert,
   X,
 } from "lucide-react";
-import type { ChatAction, ChatEntry, StreamEvent } from "@/lib/ai/agent";
+import type { ChatAction, ChatDocument, ChatEntry, StreamEvent } from "@/lib/ai/agent";
 import type { ChatAttachment } from "@/lib/ai/attachments";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { ConversationSidebar } from "./ConversationSidebar";
@@ -44,6 +46,7 @@ interface LiveAnswer {
   text: string;
   thinking: string;
   actions: ChatAction[];
+  documents: ChatDocument[];
   status: string;
 }
 
@@ -165,6 +168,134 @@ function CopyMessage({ text }: { text: string }) {
   );
 }
 
+const FORMAT_LABELS: Record<string, string> = { word: "Word", pdf: "PDF", excel: "Excel", csv: "CSV", markdown: "Markdown" };
+
+/** Archivos que armó la IA: se descargan con un toque (los PDF también se pueden abrir). */
+function DocumentCards({ documents }: { documents: ChatDocument[] }) {
+  return (
+    <div className="my-3 flex flex-col gap-2">
+      {documents.map((d) => (
+        <div key={d.id} className="flex max-w-md items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-sm">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent">
+            {d.format === "excel" || d.format === "csv" ? <FileSpreadsheet size={20} /> : <FileText size={20} />}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-medium text-text-primary" title={d.filename}>
+              {d.filename}
+            </span>
+            <span className="text-xs text-text-muted">
+              {FORMAT_LABELS[d.format] ?? "Archivo"}
+              {d.size ? ` · ${formatSize(d.size)}` : ""}
+            </span>
+          </span>
+          {d.format === "pdf" && (
+            <a
+              href={`${d.url}?inline=1`}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Abrir"
+              aria-label="Abrir"
+              className="rounded-lg p-2 text-text-muted hover:bg-surface-hover hover:text-text-primary"
+            >
+              <ExternalLink size={16} />
+            </a>
+          )}
+          <a
+            href={d.url}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-accent-fg hover:bg-accent-hover"
+          >
+            <Download size={14} /> Descargar
+          </a>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function hasTable(text: string): boolean {
+  return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/m.test(text);
+}
+
+function filenameFrom(header: string | null, fallback: string): string {
+  const star = header?.match(/filename\*=UTF-8''([^;]+)/i)?.[1];
+  if (star) {
+    try {
+      return decodeURIComponent(star);
+    } catch {
+      /* nombre raro: se usa el de respaldo */
+    }
+  }
+  return header?.match(/filename="([^"]+)"/i)?.[1] ?? fallback;
+}
+
+/** Bajar una respuesta como archivo (se arma en el server en el momento). */
+function DownloadMessage({ text, title, onError }: { text: string; title?: string; onError: (msg: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const formats: { id: "word" | "pdf" | "excel" | "markdown"; label: string }[] = [
+    { id: "word", label: "Word (.docx)" },
+    { id: "pdf", label: "PDF" },
+    ...(hasTable(text) ? [{ id: "excel" as const, label: "Excel (tablas)" }] : []),
+    { id: "markdown", label: "Texto (.md)" },
+  ];
+
+  async function download(format: (typeof formats)[number]["id"]) {
+    setBusy(format);
+    try {
+      const res = await fetch("/api/assistant/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, format, title }),
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(json.error ?? "No se pudo armar el archivo.");
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filenameFrom(res.headers.get("content-disposition"), "Respuesta");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      setOpen(false);
+    } catch (err) {
+      onError(err instanceof Error ? err.message : "No se pudo armar el archivo.");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="relative">
+      <IconButton label="Descargar" onClick={() => setOpen((v) => !v)}>
+        <FileDown size={14} /> Descargar
+      </IconButton>
+      {open && (
+        <>
+          <button type="button" className="fixed inset-0 z-40 cursor-default" aria-label="Cerrar" onClick={() => setOpen(false)} />
+          <div className="absolute bottom-full left-0 z-50 mb-1 w-48 rounded-xl border border-border bg-surface p-1 shadow-card">
+            {formats.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                disabled={busy !== null}
+                onClick={() => download(f.id)}
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-hover disabled:opacity-50 touch:py-2.5"
+              >
+                {f.label}
+                {busy === f.id && <LoaderCircle size={14} className="animate-spin text-text-muted" />}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function Actions({ actions }: { actions: ChatAction[] }) {
   if (!actions.length) return null;
   return (
@@ -264,6 +395,7 @@ export function AssistantChat({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
 
+  const currentTitle = conversations.find((c) => c.id === currentId)?.title;
   const currentIdRef = useRef(currentId);
   const liveRef = useRef<LiveAnswer | null>(null);
   const turnRef = useRef(0);
@@ -337,7 +469,7 @@ export function AssistantChat({
     setError(null);
     setEditing(null);
     setEntries([...opts.base, { role: "user", text: opts.text, actions: [], attachments: opts.attachments }]);
-    setLive({ text: "", thinking: "", actions: [], status: "Pensando…" });
+    setLive({ text: "", thinking: "", actions: [], documents: [], status: "Pensando…" });
     setStreaming(true);
     stickRef.current = true;
 
@@ -408,6 +540,9 @@ export function AssistantChat({
           case "action":
             setLive((l) => (l ? { ...l, actions: [...l.actions, e.action] } : l));
             break;
+          case "document":
+            setLive((l) => (l ? { ...l, documents: [...l.documents, e.document] } : l));
+            break;
           case "done":
             finished = true;
             setEntries(e.entries);
@@ -442,7 +577,10 @@ export function AssistantChat({
         // y despues se trae lo que se guardo (para poder editar o regenerar).
         const partial = liveRef.current;
         if (partial && (partial.text || partial.actions.length)) {
-          setEntries((prev) => [...prev, { role: "assistant", text: partial.text, thinking: partial.thinking, actions: partial.actions }]);
+          setEntries((prev) => [
+            ...prev,
+            { role: "assistant", text: partial.text, thinking: partial.thinking, actions: partial.actions, documents: partial.documents },
+          ]);
         }
         setLive(null);
         setStreaming(false);
@@ -823,11 +961,13 @@ export function AssistantChat({
                     <div key={idx} className="group">
                       {e.thinking && <Thinking text={e.thinking} />}
                       <Actions actions={e.actions} />
+                      {e.documents && e.documents.length > 0 && <DocumentCards documents={e.documents} />}
                       {e.text ? <ChatMarkdown text={e.text} /> : null}
                       {e.sources && e.sources.length > 0 && <Sources sources={e.sources} />}
                       {!streaming && e.text && (
                         <div className="mt-2 flex gap-0.5 opacity-100 transition-opacity can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
                           <CopyMessage text={e.text} />
+                          <DownloadMessage text={e.text} title={currentTitle} onError={setError} />
                           {idx === lastAssistantIndex && lastUserIndex < idx && (
                             <IconButton label="Regenerar respuesta" onClick={() => regenerateFrom(lastUserIndex)}>
                               <RefreshCw size={13} /> Regenerar
@@ -843,6 +983,7 @@ export function AssistantChat({
                   <div>
                     {live.thinking && <Thinking text={live.thinking} live={!live.text} />}
                     <Actions actions={live.actions} />
+                    {live.documents.length > 0 && <DocumentCards documents={live.documents} />}
                     {live.text && <ChatMarkdown text={live.text} />}
                     {live.status && (
                       <p className="mt-1 flex items-center gap-2 text-sm text-text-muted">

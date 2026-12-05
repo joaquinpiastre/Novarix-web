@@ -2,6 +2,7 @@
 
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { query } from "@/lib/db";
 import { getSessionProfile } from "@/lib/auth/getSessionProfile";
@@ -10,6 +11,7 @@ import { requirePermission } from "@/lib/auth/requirePermission";
 import { hashPassword, deleteOtherSessionsForUser, SESSION_COOKIE } from "@/lib/auth/session";
 import { recordAudit } from "@/lib/audit/log";
 import { getClientIp } from "@/lib/utils/request";
+import { ImpersonationError, startImpersonation } from "@/lib/auth/impersonation";
 import type { UserRole } from "@/lib/types/domain";
 
 export interface CreateUserState {
@@ -113,4 +115,21 @@ export async function resetPasswordAction(
 
   revalidatePath("/admin/users");
   return { ok: true };
+}
+
+export interface EnterProfileState {
+  error?: string;
+}
+
+/** Entrar al panel como otra persona del equipo (solo admin). Queda en la auditoría. */
+export async function enterUserProfileAction(_prev: EnterProfileState, formData: FormData): Promise<EnterProfileState> {
+  const { profile } = await requirePermission("users.manage");
+  const targetId = String(formData.get("user_id") ?? "");
+  try {
+    await startImpersonation(profile, targetId);
+  } catch (err) {
+    if (err instanceof ImpersonationError) return { error: err.message };
+    throw err;
+  }
+  redirect("/dashboard");
 }

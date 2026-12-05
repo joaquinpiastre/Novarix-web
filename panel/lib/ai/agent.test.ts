@@ -119,6 +119,50 @@ describe("toChatEntries", () => {
   });
 });
 
+describe("documentos", () => {
+  const docResult = JSON.stringify({ ok: true, documento: { id: "d1", archivo: "Propuesta.docx", formato: "word", bytes: 2048 }, link_descarga: "/api/assistant/documents/d1" });
+
+  it("el documento que armó la IA aparece como archivo para descargar", () => {
+    const messages = [
+      { role: "user", content: [{ type: "text", text: "Armame la propuesta" }] },
+      { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "crear_documento", input: {} }] },
+      { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: docResult }] },
+      { role: "assistant", content: [{ type: "text", text: "Listo, acá está." }] },
+    ] as unknown as Msg[];
+    const entries = toChatEntries(messages);
+    expect(entries[1].documents).toEqual([{ id: "d1", filename: "Propuesta.docx", format: "word", size: 2048, url: "/api/assistant/documents/d1" }]);
+  });
+
+  it("si la herramienta falló no se muestra ningún archivo", () => {
+    const messages = [
+      { role: "user", content: [{ type: "text", text: "Armame la propuesta" }] },
+      { role: "assistant", content: [{ type: "tool_use", id: "t1", name: "crear_documento", input: {} }] },
+      { role: "user", content: [{ type: "tool_result", tool_use_id: "t1", content: "Falta el contenido", is_error: true }] },
+      { role: "assistant", content: [{ type: "text", text: "No pude." }] },
+    ] as unknown as Msg[];
+    expect(toChatEntries(messages)[1].documents).toBeUndefined();
+  });
+
+  it("avisa en vivo cuando el documento está listo", async () => {
+    queryOneMock.mockResolvedValueOnce({ id: "conv-1", title: "t", title_generated: true, messages: [] });
+    streamMock
+      .mockReturnValueOnce(
+        fakeStream([{ type: "content_block_start", content_block: { type: "tool_use", id: "t1", name: "crear_documento", input: {} } }], {
+          stop_reason: "tool_use",
+          content: [{ type: "tool_use", id: "t1", name: "crear_documento", input: { titulo: "Propuesta", formato: "word", contenido: "x" } }],
+        })
+      )
+      .mockReturnValueOnce(fakeStream(textEvents("Listo."), { stop_reason: "end_turn", content: [{ type: "text", text: "Listo." }] }));
+    runToolMock.mockResolvedValue({ content: docResult, isError: false, write: false });
+
+    const events: { type: string; [k: string]: unknown }[] = [];
+    await runAssistantTurn(ctx, { conversationId: "conv-1", text: "Armame la propuesta", attachmentIds: [] }, (e) => events.push(e));
+
+    expect(events.some((e) => e.type === "status" && e.label === "Armando el documento…")).toBe(true);
+    expect(events.find((e) => e.type === "document")).toMatchObject({ document: { id: "d1", filename: "Propuesta.docx" } });
+  });
+});
+
 describe("runAssistantTurn", () => {
   it("manda el texto en vivo, guarda la respuesta y le pone título a la conversación nueva", async () => {
     queryOneMock.mockResolvedValueOnce({ id: "conv-1" }); // insert
@@ -201,7 +245,7 @@ describe("runAssistantTurn", () => {
     const events: { type: string; [k: string]: unknown }[] = [];
     await runAssistantTurn(ctx, { conversationId: "conv-1", text: "Buscá Ceramicasa", attachmentIds: [] }, (e) => events.push(e));
 
-    expect(runToolMock).toHaveBeenCalledWith(ctx, "buscar_clientes", { q: "Ceramicasa" });
+    expect(runToolMock).toHaveBeenCalledWith(expect.objectContaining({ userId: "u1", conversationId: "conv-1" }), "buscar_clientes", { q: "Ceramicasa" });
     expect(events.some((e) => e.type === "status" && e.label === "Buscando clientes…")).toBe(true);
     expect(savedMessages().map((m) => m.role)).toEqual(["user", "assistant", "user", "assistant"]);
   });

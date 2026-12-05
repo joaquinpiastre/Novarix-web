@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const SESSION_COOKIE = "panel_session";
+// Sesion propia de un admin mientras esta dentro del perfil de otra persona
+// (ver lib/auth/impersonation.ts).
+const RETURN_COOKIE = "panel_admin_return";
 
 // Dominio dedicado para el portal de clientes -- mismo servicio de Railway,
 // pero cualquier ruta que entre por este host se sirve como si estuviera
@@ -45,6 +48,11 @@ export function middleware(request: NextRequest) {
   const hasSessionCookie = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
   const isPublic = isPublicPath(effectivePath);
 
+  // Vencio la sesion prestada (el navegador ya borro la cookie): volver a la del admin.
+  if (!hasSessionCookie && request.cookies.get(RETURN_COOKIE)?.value && !isPortalHost) {
+    return NextResponse.redirect(new URL("/api/auth/return", request.url));
+  }
+
   if (!hasSessionCookie && !isPublic) {
     // En el dominio de clientes, redirige a la URL "pelada" (sin /portal) --
     // la vuelve a reescribir esta misma funcion en el siguiente request.
@@ -52,7 +60,9 @@ export function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(loginPath, request.url));
   }
 
-  if (hasSessionCookie && isPublic) {
+  // ?expired=1: la cookie existe pero la sesion ya no es valida (la cerro un
+  // admin, vencio, etc.). Se deja ver el login en vez de rebotar a /dashboard.
+  if (hasSessionCookie && isPublic && !request.nextUrl.searchParams.has("expired")) {
     const landingPath = isPortalHost ? "/" : effectivePath.startsWith("/portal") ? "/portal" : "/dashboard";
     return NextResponse.redirect(new URL(landingPath, request.url));
   }

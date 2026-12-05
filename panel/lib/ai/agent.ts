@@ -34,7 +34,12 @@ Cómo respondés:
 - En español rioplatense, claro y al grano. Respondé lo que se pidió sin relleno.
 - Usá Markdown cuando ayude a leer: títulos cortos, listas, tablas para comparar, **negrita** para lo importante y bloques de código para código.
 - Cuando crees o modifiques algo, confirmalo en una línea por registro con un link en Markdown a lo que devuelve la herramienta, por ejemplo [Ver en el calendario](/calendar?item=…), [Ver cliente](/clients/<id>), [Tareas](/tasks), [Ticket](/tickets/<id>).
-- Cuando escribas guiones o copys, que sean concretos y listos para usar.`;
+- Cuando escribas guiones o copys, que sean concretos y listos para usar.
+
+Documentos para descargar:
+- Si piden un documento, informe, propuesta, presupuesto, contrato, planilla, lista o cualquier archivo (o algo para descargar, imprimir o mandar), armalo con crear_documento. Por defecto Word; PDF si lo piden o es para mandar tal cual; Excel para tablas, números y listados.
+- Escribí el documento completo y prolijo en el contenido de la herramienta. En el chat respondé con un resumen corto de lo que armaste: el botón de descarga aparece solo, no hace falta pegar el link ni repetir el texto.
+- Si te piden cambios a un documento que ya armaste, armalo de nuevo completo con los cambios.`;
 
 function contextBlock(ctx: ToolContext): string {
   const now = new Intl.DateTimeFormat("es-AR", {
@@ -74,6 +79,14 @@ export interface ChatSource {
   title: string;
 }
 
+export interface ChatDocument {
+  id: string;
+  filename: string;
+  format: string;
+  size: number;
+  url: string;
+}
+
 export interface ChatEntry {
   role: "user" | "assistant";
   text: string;
@@ -81,6 +94,8 @@ export interface ChatEntry {
   actions: ChatAction[];
   attachments?: ChatAttachment[];
   sources?: ChatSource[];
+  /** Archivos que armo la IA para descargar. */
+  documents?: ChatDocument[];
   /** Mensajes de la persona: posicion en el historial (para editar o regenerar desde ahi). */
   msgIndex?: number;
 }
@@ -91,6 +106,7 @@ export type StreamEvent =
   | { type: "thinking"; delta: string }
   | { type: "status"; label: string }
   | { type: "action"; action: ChatAction }
+  | { type: "document"; document: ChatDocument }
   | { type: "done"; conversationId: string; entries: ChatEntry[]; wroteData: boolean; error?: string }
   | { type: "title"; conversationId: string; title: string };
 
@@ -111,6 +127,7 @@ function isUserTextMessage(m: Msg | undefined): boolean {
 }
 
 function runningLabel(name: string): string {
+  if (name === "crear_documento") return "Armando el documento…";
   if (WRITE_TOOLS.has(name)) return "Guardando cambios en el panel…";
   return `${TOOL_LABELS[name]?.replace(/^(Revisó|Buscó)/, (m) => (m === "Revisó" ? "Revisando" : "Buscando")) ?? "Consultando el panel"}…`;
 }
@@ -255,9 +272,13 @@ export async function runAssistantTurn(
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const block of response.content) {
         if (block.type !== "tool_use") continue;
-        const outcome = await runTool(ctx, block.name, block.input);
+        const outcome = await runTool({ ...ctx, conversationId: conversation.id }, block.name, block.input);
         if (outcome.write && !outcome.isError) wroteData = true;
         emit({ type: "action", action: { label: TOOL_LABELS[block.name] ?? block.name, ok: !outcome.isError, write: WRITE_TOOLS.has(block.name) } });
+        if (block.name === "crear_documento" && !outcome.isError) {
+          const document = documentFromResult(outcome.content);
+          if (document) emit({ type: "document", document });
+        }
         results.push({ type: "tool_result", tool_use_id: block.id, content: outcome.content, is_error: outcome.isError });
       }
       messages.push({ role: "user", content: results });
@@ -325,6 +346,24 @@ async function generateTitle(ctx: ToolContext, conversationId: string, user: Cha
 
 // ===== Vista del chat =====
 
+/** El archivo que devolvio crear_documento (lo que se guarda en el historial como resultado de la herramienta). */
+export function documentFromResult(content: unknown): ChatDocument | null {
+  const text =
+    typeof content === "string"
+      ? content
+      : Array.isArray(content)
+        ? content.map((c: { type?: string; text?: string }) => (c.type === "text" ? c.text ?? "" : "")).join("")
+        : "";
+  try {
+    const data = JSON.parse(text) as { documento?: { id?: string; archivo?: string; formato?: string; bytes?: number } };
+    const d = data.documento;
+    if (!d?.id || !d.archivo) return null;
+    return { id: d.id, filename: d.archivo, format: d.formato ?? "", size: Number(d.bytes ?? 0), url: `/api/assistant/documents/${d.id}` };
+  } catch {
+    return null;
+  }
+}
+
 type AnyBlock = { type: string; [k: string]: unknown };
 
 function fileIdOf(block: AnyBlock): string | null {
@@ -335,9 +374,14 @@ function fileIdOf(block: AnyBlock): string | null {
 /** Convierte el historial de la API a burbujas para la pantalla (sin ids ni bloques internos). */
 export function toChatEntries(messages: Msg[], attachments: Map<string, ChatAttachment> = new Map()): ChatEntry[] {
   const failed = new Set<string>();
+  const results = new Map<string, unknown>();
   for (const m of messages) {
     if (m.role === "user" && Array.isArray(m.content)) {
-      for (const b of m.content) if (b.type === "tool_result" && b.is_error) failed.add(b.tool_use_id);
+      for (const b of m.content) {
+        if (b.type !== "tool_result") continue;
+        if (b.is_error) failed.add(b.tool_use_id);
+        else results.set(b.tool_use_id, b.content);
+      }
     }
   }
 
@@ -397,6 +441,10 @@ export function toChatEntries(messages: Msg[], attachments: Map<string, ChatAtta
       } else if (b.type === "tool_use") {
         const name = String(b.name);
         last.actions.push({ label: TOOL_LABELS[name] ?? name, ok: !failed.has(String(b.id)), write: WRITE_TOOLS.has(name) });
+        if (name === "crear_documento") {
+          const doc = documentFromResult(results.get(String(b.id)));
+          if (doc) (last.documents ??= []).push(doc);
+        }
       } else if (b.type === "web_search_tool_result" && Array.isArray(b.content)) {
         // Paginas que encontro la busqueda: se muestran como fuentes si el texto no trae citas.
         for (const r of b.content as { type: string; url?: string; title?: string }[]) {

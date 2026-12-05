@@ -9,7 +9,7 @@ import { UsersListClient } from "./UsersListClient";
 export const dynamic = "force-dynamic";
 
 export default async function AdminUsersPage() {
-  const { profile } = await getSessionProfile();
+  const { userId, profile } = await getSessionProfile();
   const isFullAdmin = can(profile, "users.manage");
 
   // Los usuarios de portal (role = 'client') no son "equipo" -- se gestionan
@@ -35,7 +35,10 @@ export default async function AdminUsersPage() {
       {isFullAdmin && (
         <Card>
           <CardTitle>Equipo</CardTitle>
-          <UsersListClient profiles={profiles} />
+          <p className="mt-1 text-sm text-text-muted">
+            Con “Entrar a su perfil” ves el panel tal como lo ve esa persona. Arriba vas a tener el botón para volver a tu cuenta.
+          </p>
+          <UsersListClient profiles={profiles} currentUserId={userId} />
         </Card>
       )}
     </div>

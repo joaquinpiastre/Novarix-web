@@ -31,7 +31,8 @@ export async function beginTotpEnrollment(
   _prevState: BeginEnrollmentState,
   _formData: FormData
 ): Promise<BeginEnrollmentState> {
-  const { profile } = await getSessionProfile();
+  const { profile, impersonator } = await getSessionProfile();
+  if (impersonator) return { error: "Estás dentro del perfil de otra persona: la contraseña y el 2FA solo los puede cambiar esa persona." };
   if (profile.totp_enabled) return { error: "Ya tenés el 2FA activado." };
 
   const secret = generateTotpSecret();
@@ -50,7 +51,8 @@ export async function confirmTotpEnrollment(
   _prevState: ConfirmEnrollmentState,
   formData: FormData
 ): Promise<ConfirmEnrollmentState> {
-  const { userId } = await getSessionProfile();
+  const { userId, impersonator } = await getSessionProfile();
+  if (impersonator) return { error: "Estás dentro del perfil de otra persona: la contraseña y el 2FA solo los puede cambiar esa persona." };
 
   const secret = String(formData.get("secret") ?? "");
   const code = String(formData.get("code") ?? "").trim();
@@ -94,7 +96,8 @@ export async function disableTotp(
   _prevState: DisableTotpState,
   formData: FormData
 ): Promise<DisableTotpState> {
-  const { userId } = await getSessionProfile();
+  const { userId, impersonator } = await getSessionProfile();
+  if (impersonator) return { error: "Estás dentro del perfil de otra persona: la contraseña y el 2FA solo los puede cambiar esa persona." };
 
   const currentPassword = String(formData.get("current_password") ?? "");
   const row = await queryOne<{ password_hash: string }>(

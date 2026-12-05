@@ -13,6 +13,7 @@ import {
 } from "@/lib/auth/twoFactorPending";
 import { verifyTotpToken, verifyRecoveryCode } from "@/lib/auth/totp";
 import { decrypt } from "@/lib/crypto/encryption";
+import { RETURN_COOKIE } from "@/lib/auth/impersonation";
 
 const SESSION_COOKIE_OPTS = {
   httpOnly: true,
@@ -23,6 +24,7 @@ const SESSION_COOKIE_OPTS = {
 
 async function establishSession(userId: string) {
   const { token, expiresAt } = await createSession(userId);
+  cookies().delete(RETURN_COOKIE);
   cookies().set(SESSION_COOKIE, token, { ...SESSION_COOKIE_OPTS, expires: expiresAt });
 }
 

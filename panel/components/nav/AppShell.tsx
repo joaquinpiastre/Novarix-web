@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import clsx from "clsx";
-import { LogOut, Menu, Search, X } from "lucide-react";
+import { LogOut, Menu, Search, UserRoundCheck, X } from "lucide-react";
 import { navLinksFor } from "./links";
 import { NovarixLogo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -149,11 +149,16 @@ export function AppShell({
   profile,
   notifications,
   signOut,
+  impersonator = null,
+  returnToMyAccount,
   children,
 }: {
   profile: Profile;
   notifications: NotificationRow[];
   signOut: () => void;
+  /** Admin que entró a este perfil (muestra el aviso para volver). */
+  impersonator?: { id: string; full_name: string } | null;
+  returnToMyAccount?: () => void;
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -214,6 +219,26 @@ export function AppShell({
       )}
 
       <main className="min-w-0 px-4 py-6 sm:px-6 lg:px-10 lg:py-9">
+        {impersonator && (
+          <div
+            role="status"
+            className="sticky top-14 z-20 -mx-4 -mt-6 mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-accent px-4 py-2.5 text-sm text-accent-fg print:hidden sm:-mx-6 sm:px-6 md:top-0 lg:-mx-10 lg:-mt-9 lg:px-10"
+          >
+            <span className="flex min-w-0 items-center gap-2">
+              <UserRoundCheck size={16} className="shrink-0" />
+              <span>
+                Estás dentro del perfil de <strong>{profile.full_name}</strong> ({ROLE_LABELS[profile.role]}). Lo que hagas queda a su nombre.
+              </span>
+            </span>
+            {returnToMyAccount && (
+              <form action={returnToMyAccount}>
+                <button type="submit" className="rounded-lg bg-accent-fg/15 px-3 py-1.5 font-semibold hover:bg-accent-fg/25 touch:py-2">
+                  Volver a mi cuenta
+                </button>
+              </form>
+            )}
+          </div>
+        )}
         <div className="mx-auto max-w-[1280px]">{children}</div>
       </main>
     </div>

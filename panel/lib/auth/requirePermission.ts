@@ -1,8 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { getSessionProfile } from "@/lib/auth/getSessionProfile";
+import { getSessionProfile, type SessionProfile } from "@/lib/auth/getSessionProfile";
 import { can, type Permission } from "@/lib/auth/permissions";
-import type { Profile } from "@/lib/types/domain";
 
 /**
  * Igual que getSessionProfile(), pero además exige un permiso puntual.
@@ -16,7 +15,7 @@ import type { Profile } from "@/lib/types/domain";
  */
 export async function requirePermission(
   permission: Permission
-): Promise<{ userId: string; profile: Profile }> {
+): Promise<SessionProfile> {
   const session = await getSessionProfile();
   if (!can(session.profile, permission)) redirect("/dashboard");
   return session;
@@ -25,7 +24,7 @@ export async function requirePermission(
 /** Igual que requirePermission(), pero alcanza con tener cualquiera de los permisos listados. */
 export async function requireAnyPermission(
   permissions: Permission[]
-): Promise<{ userId: string; profile: Profile }> {
+): Promise<SessionProfile> {
   const session = await getSessionProfile();
   if (!permissions.some((p) => can(session.profile, p))) redirect("/dashboard");
   return session;

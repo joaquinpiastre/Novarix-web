@@ -45,6 +45,14 @@ function textOf(node: ReactNode): string {
 
 const components: Components = {
   a({ href, children }) {
+    // Descargas (documentos que armo la IA): link comun, no navegacion de Next.
+    if (href && href.startsWith("/api/")) {
+      return (
+        <a href={href} className="font-medium text-accent underline underline-offset-2">
+          {children}
+        </a>
+      );
+    }
     if (href && href.startsWith("/")) {
       return (
         <Link href={href} className="font-medium text-accent underline underline-offset-2">

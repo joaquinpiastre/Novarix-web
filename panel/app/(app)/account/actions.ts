@@ -21,7 +21,8 @@ export async function changePassword(
   _prevState: ChangePasswordState,
   formData: FormData
 ): Promise<ChangePasswordState> {
-  const { userId } = await getSessionProfile();
+  const { userId, impersonator } = await getSessionProfile();
+  if (impersonator) return { error: "Estás dentro del perfil de otra persona: la contraseña y el 2FA solo los puede cambiar esa persona." };
 
   const currentPassword = String(formData.get("current_password") ?? "");
   const newPassword = String(formData.get("new_password") ?? "");

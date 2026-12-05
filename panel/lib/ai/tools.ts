@@ -12,6 +12,8 @@ import { CONTENT_FORMAT_VALUES, SOCIAL_NETWORK_VALUES } from "@/lib/marketing/co
 import { parseLocalDateTime } from "@/lib/utils/dates";
 import { CONTENT_STATUS_ORDER, type Profile } from "@/lib/types/domain";
 import { assignTicket, updateTicketPriority, updateTicketStatus } from "@/app/(app)/tickets/actions";
+import { DOC_FORMATS, DocError } from "@/lib/docs/render";
+import { documentUrl, saveGeneratedDocument } from "@/lib/docs/store";
 
 // Herramientas del asistente. Son la UNICA forma que tiene la IA de tocar el
 // sistema: leen y escriben datos (tablas) con las mismas reglas de permisos
@@ -23,6 +25,8 @@ export interface ToolContext {
   userId: string;
   profile: Profile;
   ip: string | null;
+  /** Conversacion en curso (para guardar ahi los documentos que arma la IA). */
+  conversationId?: string;
 }
 
 interface AiTool<S extends z.ZodObject = z.ZodObject> {
@@ -493,6 +497,62 @@ const TOOLS = [
       return { ok: true, id: row?.id };
     },
   }),
+
+  // ===================== DOCUMENTOS =====================
+  tool({
+    name: "crear_documento",
+    description:
+      "Arma un archivo para descargar desde el chat: Word, PDF o Markdown a partir de un texto en Markdown, " +
+      "o Excel/CSV a partir de hojas con columnas y filas. Usalo siempre que pidan un documento, informe, propuesta, " +
+      "presupuesto, contrato, guion, planilla, lista o reporte para descargar, imprimir o mandar. " +
+      "El chat muestra el botón de descarga solo: después respondé con un resumen corto, sin repetir todo el contenido.",
+    write: false,
+    schema: z.object({
+      titulo: z.string().min(1).max(120).describe("Título del documento; también es el nombre del archivo"),
+      formato: z.enum(DOC_FORMATS).describe("word (por defecto para textos), pdf, excel (planillas), csv o markdown"),
+      contenido: z
+        .string()
+        .max(400000)
+        .optional()
+        .describe(
+          "Para word, pdf y markdown: el documento completo en Markdown (títulos ##, listas, **negrita**, tablas). " +
+            "No repitas el título al principio: va como encabezado automático."
+        ),
+      hojas: z
+        .array(
+          z.object({
+            nombre: z.string().min(1).max(60),
+            columnas: z.array(z.string()).min(1).max(100),
+            filas: z.array(z.array(z.union([z.string(), z.number(), z.null()]))).max(20000),
+          })
+        )
+        .max(20)
+        .optional()
+        .describe("Para excel y csv: una o más hojas. Los números van como número (sin $ ni puntos de miles)."),
+    }),
+    run: async (ctx, i) => {
+      const isSheet = i.formato === "excel" || i.formato === "csv";
+      if (isSheet && !i.hojas?.length && !i.contenido) throw new ToolError("Para Excel o CSV mandá las hojas con columnas y filas.");
+      if (!isSheet && !i.contenido?.trim()) throw new ToolError("Falta el contenido del documento.");
+      try {
+        const doc = await saveGeneratedDocument(ctx.userId, ctx.conversationId ?? null, {
+          title: i.titulo,
+          format: i.formato,
+          markdown: i.contenido,
+          sheets: i.hojas?.map((h) => ({ name: h.nombre, columns: h.columnas, rows: h.filas })),
+        });
+        return {
+          ok: true,
+          documento: { id: doc.id, archivo: doc.filename, formato: doc.format, bytes: doc.size },
+          link_descarga: documentUrl(doc.id),
+          nota: "El chat ya muestra el botón para descargarlo. No repitas el contenido completo.",
+        };
+      } catch (err) {
+        if (err instanceof DocError) throw new ToolError(err.message);
+        throw err;
+      }
+    },
+  }),
 ];
 
 export const WRITE_TOOLS = new Set(TOOLS.filter((t) => t.write).map((t) => t.name));
@@ -563,4 +623,5 @@ export const TOOL_LABELS: Record<string, string> = {
   crear_campana: "Creó una campaña",
   actualizar_ticket: "Modificó un ticket",
   crear_recordatorio: "Creó un recordatorio",
+  crear_documento: "Armó un documento",
 };
