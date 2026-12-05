@@ -12,6 +12,10 @@ export const metadata: Metadata = {
   description: "Panel interno de administración de Novarix",
   robots: { index: false, follow: false },
   icons: { icon: "/icon.png", apple: "/apple-icon.png" },
+  // iPad/iPhone: "Agregar a inicio" abre el panel como app, a pantalla completa.
+  appleWebApp: { capable: true, title: "Novarix", statusBarStyle: "black" },
+  // Que Safari no convierta montos o CUITs en links de llamada.
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0b0f1c" };

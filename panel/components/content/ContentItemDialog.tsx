@@ -169,7 +169,7 @@ export function ContentItemDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="top-6 max-h-[calc(100vh-3rem)] max-w-2xl overflow-y-auto">
+      <DialogContent className="top-6 max-h-[calc(100dvh-3rem)] sm:top-6 sm:max-h-[calc(100dvh-3rem)] max-w-2xl overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border px-5 py-3">
           <DialogTitle className="text-base font-semibold text-text-primary">
             {item ? (readOnly ? item.title : "Editar contenido") : "Nuevo contenido"}

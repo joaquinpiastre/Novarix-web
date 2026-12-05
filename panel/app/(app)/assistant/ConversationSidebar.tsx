@@ -70,7 +70,7 @@ function Row({
           maxLength={80}
           className="min-w-0 flex-1 rounded-lg border border-accent bg-surface px-2 py-1 text-sm text-text-primary focus:outline-none"
         />
-        <button type="submit" aria-label="Guardar nombre" className="p-1 text-success">
+        <button type="submit" aria-label="Guardar nombre" className="p-1 text-success touch:p-2">
           <Check size={14} />
         </button>
       </form>
@@ -91,14 +91,14 @@ function Row({
       >
         {c.title}
       </Link>
-      <div className={clsx("flex shrink-0 items-center pr-1", active ? "flex" : "hidden group-hover:flex")}>
-        <button type="button" onClick={onPin} aria-label={c.pinned ? "Desfijar" : "Fijar"} title={c.pinned ? "Desfijar" : "Fijar"} className="p-1 text-text-muted hover:text-text-primary">
+      <div className={clsx("flex shrink-0 items-center pr-1", active ? "flex" : "flex can-hover:hidden can-hover:group-hover:flex can-hover:group-focus-within:flex")}>
+        <button type="button" onClick={onPin} aria-label={c.pinned ? "Desfijar" : "Fijar"} title={c.pinned ? "Desfijar" : "Fijar"} className="p-1 text-text-muted hover:text-text-primary touch:p-2">
           {c.pinned ? <PinOff size={13} /> : <Pin size={13} />}
         </button>
-        <button type="button" onClick={() => setEditing(true)} aria-label="Renombrar" title="Renombrar" className="p-1 text-text-muted hover:text-text-primary">
+        <button type="button" onClick={() => setEditing(true)} aria-label="Renombrar" title="Renombrar" className="p-1 text-text-muted hover:text-text-primary touch:p-2">
           <Pencil size={13} />
         </button>
-        <button type="button" onClick={onDelete} aria-label="Borrar" title="Borrar" className="p-1 text-text-muted hover:text-danger">
+        <button type="button" onClick={onDelete} aria-label="Borrar" title="Borrar" className="p-1 text-text-muted hover:text-danger touch:p-2">
           <Trash2 size={13} />
         </button>
       </div>

@@ -12,8 +12,11 @@ export function NotificationBell({
   placement = "down",
 }: {
   notifications: NotificationRow[];
-  /** "up": se abre hacia arriba (cuando la campana está abajo, en el menú lateral). */
-  placement?: "down" | "up";
+  /**
+   * "up": se abre hacia arriba (cuando la campana está abajo, en el menú lateral).
+   * "side": se abre al costado, fijo en pantalla (barra angosta de tablet: si no, la recorta).
+   */
+  placement?: "down" | "up" | "side";
 }) {
   const [open, setOpen] = useState(false);
   const unread = notifications.filter((n) => !n.read);
@@ -41,8 +44,8 @@ export function NotificationBell({
             onClick={() => setOpen(false)}
           />
           <div
-            className={`absolute z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface shadow-card ${
-              placement === "up" ? "bottom-full left-0 mb-2" : "right-0 mt-2"
+            className={`z-50 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-surface shadow-card ${
+              placement === "side" ? "fixed bottom-4 left-24" : placement === "up" ? "fixed bottom-4 left-[284px]" : "absolute right-0 mt-2"
             }`}
           >
             <div className="flex items-center justify-between border-b border-border px-4 py-3">

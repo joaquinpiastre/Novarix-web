@@ -586,8 +586,9 @@ export function AssistantChat({
             }
           }}
           onKeyDown={(e) => {
-            const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-            if (e.key === "Enter" && !e.shiftKey && !touch && !e.nativeEvent.isComposing) {
+            // En el celular Enter es nueva linea (se manda con el boton); en tablet y compu, Enter manda.
+            const phone = typeof window !== "undefined" && window.matchMedia("(pointer: coarse) and (max-width: 767px)").matches;
+            if (e.key === "Enter" && !e.shiftKey && !phone && !e.nativeEvent.isComposing) {
               e.preventDefault();
               send();
             }
@@ -620,7 +621,7 @@ export function AssistantChat({
             >
               <Paperclip size={18} />
             </button>
-            <span className="hidden text-[11px] text-text-muted sm:inline">Enter para enviar · Shift+Enter nueva línea</span>
+            <span className="hidden text-[11px] text-text-muted md:inline">Enter para enviar · Shift+Enter nueva línea</span>
           </div>
           {streaming ? (
             <button
@@ -671,7 +672,7 @@ export function AssistantChat({
   );
 
   return (
-    <div className="flex h-[calc(100dvh-6.5rem)] gap-5 lg:h-[calc(100dvh-4.5rem)]">
+    <div className="flex h-[calc(100dvh-6.5rem)] gap-5 md:h-[calc(100dvh-3rem)] lg:h-[calc(100dvh-4.5rem)]">
       <aside className="hidden w-64 shrink-0 lg:block">{sidebar}</aside>
 
       {sidebarOpen && (
@@ -805,7 +806,7 @@ export function AssistantChat({
                         )
                       )}
                       {!streaming && !editing && e.msgIndex != null && (
-                        <div className="flex gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
+                        <div className="flex gap-0.5 opacity-100 transition-opacity can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
                           <IconButton label="Editar" onClick={() => setEditing({ msgIndex: e.msgIndex!, text: e.text })}>
                             <Pencil size={13} /> Editar
                           </IconButton>
@@ -825,7 +826,7 @@ export function AssistantChat({
                       {e.text ? <ChatMarkdown text={e.text} /> : null}
                       {e.sources && e.sources.length > 0 && <Sources sources={e.sources} />}
                       {!streaming && e.text && (
-                        <div className="mt-2 flex gap-0.5 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
+                        <div className="mt-2 flex gap-0.5 opacity-100 transition-opacity can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:group-focus-within:opacity-100">
                           <CopyMessage text={e.text} />
                           {idx === lastAssistantIndex && lastUserIndex < idx && (
                             <IconButton label="Regenerar respuesta" onClick={() => regenerateFrom(lastUserIndex)}>

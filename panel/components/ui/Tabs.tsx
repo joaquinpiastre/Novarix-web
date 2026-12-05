@@ -15,12 +15,16 @@ export function Tabs({ items, defaultTab }: { items: TabItem[]; defaultTab?: str
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="-mx-1 flex gap-1 overflow-x-auto border-b border-border px-1 pb-px">
+      {/* En pantallas angostas las pestañas se deslizan de costado; el degradé avisa que hay más. */}
+      <div className="-mx-1 flex gap-1 overflow-x-auto overscroll-x-contain border-b border-border px-1 pb-px [mask-image:linear-gradient(to_right,black_calc(100%-1.5rem),transparent)] lg:[mask-image:none]">
         {items.map((item) => (
           <button
             key={item.id}
             type="button"
-            onClick={() => setActive(item.id)}
+            onClick={(e) => {
+              setActive(item.id);
+              e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+            }}
             className={clsx(
               "shrink-0 border-b-2 px-3 py-2 text-sm font-medium transition-colors",
               item.id === activeItem?.id

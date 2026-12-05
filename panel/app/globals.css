@@ -64,6 +64,11 @@
 
 html {
   background: var(--bg);
+  /* Pantallas tactiles: sin el recuadro gris al tocar, sin zoom por doble toque en botones. */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {

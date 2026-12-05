@@ -14,7 +14,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         ref={ref}
         id={id}
         className={clsx(
-          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text-primary focus:border-accent focus:outline-none",
+          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-base text-text-primary sm:text-sm focus:border-accent focus:outline-none",
           error && "border-danger",
           className
         )}

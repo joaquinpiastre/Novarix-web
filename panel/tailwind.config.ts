@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 // Colores como triplets HSL (ver app/globals.css) para que funcionen los
 // modificadores de opacidad (bg-accent/10) en modo claro y oscuro.
@@ -34,7 +35,17 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Celular/tablet vs. mouse. Lo que en escritorio aparece al pasar el
+    // mouse (copiar, editar, borrar...) en pantallas tactiles se muestra
+    // siempre: con el dedo no hay "hover".
+    //   can-hover: tiene mouse o trackpad (escritorio, iPad con trackpad).
+    //   touch:     el puntero principal es el dedo (celular, tablet).
+    plugin(({ addVariant }) => {
+      addVariant("can-hover", "@media (hover: hover) and (pointer: fine)");
+      addVariant("touch", "@media (pointer: coarse)");
+    }),
+  ],
 };
 
 export default config;

@@ -14,13 +14,25 @@ import { ROLE_LABELS, type NotificationRow, type Profile } from "@/lib/types/dom
 
 // Mismo armazón que Novarix Seller Hub: menú lateral fijo en escritorio,
 // encabezado con menú desplegable en el celular, cuenta y tema abajo.
+// Tablet vertical (md, 768-1023 px): barra angosta con icono y nombre corto,
+// siempre visible, para no tener que abrir el menú en cada cambio de pantalla.
+
+/**
+ * El link activo es el que mas se parece a la URL: en /marketing/campanas se
+ * marca "Campañas IA", no tambien "Marketing".
+ */
+function activeHref(pathname: string, hrefs: string[]): string | null {
+  return hrefs.filter((h) => pathname === h || pathname.startsWith(h + "/")).sort((a, b) => b.length - a.length)[0] ?? null;
+}
 
 function NavList({ profile, onNavigate }: { profile: Profile; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const links = navLinksFor(profile);
+  const current = activeHref(pathname, links.map((l) => l.href));
   return (
     <nav className="flex flex-col gap-0.5">
-      {navLinksFor(profile).map((link) => {
-        const active = pathname === link.href || pathname.startsWith(link.href + "/");
+      {links.map((link) => {
+        const active = link.href === current;
         const Icon = link.icon;
         return (
           <Link
@@ -56,7 +68,7 @@ function SearchButton({ onClick }: { onClick?: () => void }) {
         <Search className="h-4 w-4" />
         Buscar…
       </span>
-      <kbd className="num rounded-md border border-border px-1.5 py-0.5 text-[10px]">⌘K</kbd>
+      <kbd className="num hidden rounded-md border border-border px-1.5 py-0.5 text-[10px] can-hover:inline">⌘K</kbd>
     </button>
   );
 }
@@ -81,6 +93,58 @@ function Account({ profile, signOut }: { profile: Profile; signOut: () => void }
   );
 }
 
+/** Barra angosta para tablet en vertical: icono + nombre, siempre a la vista. */
+function NavRail({ profile, notifications, signOut }: { profile: Profile; notifications: NotificationRow[]; signOut: () => void }) {
+  const pathname = usePathname();
+  const links = navLinksFor(profile);
+  const current = activeHref(pathname, links.map((l) => l.href));
+  return (
+    <aside className="sticky top-0 hidden h-dvh flex-col items-center overflow-y-auto border-r border-border bg-surface px-1.5 py-4 print:hidden md:flex lg:hidden">
+      <Link href="/dashboard" aria-label="Inicio" className="mb-3">
+        <NovarixLogo size={32} />
+      </Link>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(OPEN_COMMAND_PALETTE_EVENT))}
+        className="mb-2 flex w-full flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10px] text-text-muted transition-colors hover:bg-surface-hover hover:text-text-primary"
+      >
+        <Search className="h-5 w-5" />
+        Buscar
+      </button>
+      <nav className="flex w-full flex-1 flex-col gap-0.5">
+        {links.map((link) => {
+          const active = link.href === current;
+          const Icon = link.icon;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className={clsx(
+                "flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-center text-[10px] leading-tight transition-colors",
+                active ? "bg-accent/15 font-medium text-accent" : "text-text-muted hover:bg-surface-hover hover:text-text-primary"
+              )}
+            >
+              <Icon className="h-5 w-5 shrink-0" />
+              <span className="line-clamp-2 break-words">{link.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-4 flex flex-col items-center gap-2">
+        <NotificationBell notifications={notifications} placement="side" />
+        <ThemeToggle />
+        <form action={signOut}>
+          <button type="submit" aria-label="Cerrar sesión" className="flex flex-col items-center gap-0.5 px-1 py-1 text-[10px] text-text-muted hover:text-text-primary">
+            <LogOut className="h-4 w-4" />
+            Salir
+          </button>
+        </form>
+      </div>
+    </aside>
+  );
+}
+
 export function AppShell({
   profile,
   notifications,
@@ -97,7 +161,7 @@ export function AppShell({
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_1fr] print:block">
+    <div className="min-h-dvh md:grid md:grid-cols-[88px_1fr] lg:grid-cols-[272px_1fr] print:block">
       {/* Escritorio */}
       <aside className="sticky top-0 hidden h-dvh print:hidden flex-col justify-between overflow-y-auto border-r border-border bg-surface px-4 py-5 lg:flex">
         <div className="space-y-6">
@@ -116,8 +180,11 @@ export function AppShell({
         </div>
       </aside>
 
+      {/* Tablet vertical */}
+      <NavRail profile={profile} notifications={notifications} signOut={signOut} />
+
       {/* Celular */}
-      <header className="sticky top-0 z-30 flex h-14 print:hidden items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 print:hidden items-center justify-between border-b border-border bg-surface/95 px-4 backdrop-blur md:hidden">
         <Link href="/dashboard">
           <NovarixLogo withName size={28} />
         </Link>
@@ -135,7 +202,7 @@ export function AppShell({
         </div>
       </header>
       {open && (
-        <div className="fixed inset-0 top-14 z-20 overflow-y-auto bg-surface px-4 py-4 lg:hidden">
+        <div className="fixed inset-0 top-14 z-20 overflow-y-auto bg-surface px-4 py-4 md:hidden">
           <div className="mb-4">
             <SearchButton onClick={() => setOpen(false)} />
           </div>

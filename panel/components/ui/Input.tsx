@@ -14,7 +14,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         ref={ref}
         id={id}
         className={clsx(
-          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted/70 focus:border-accent focus:outline-none",
+          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-base text-text-primary sm:text-sm placeholder:text-text-muted/70 focus:border-accent focus:outline-none",
           error && "border-danger",
           className
         )}
@@ -39,7 +39,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         ref={ref}
         id={id}
         className={clsx(
-          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-sm text-text-primary placeholder:text-text-muted/70 focus:border-accent focus:outline-none",
+          "min-h-10 rounded-xl border border-border bg-surface px-3 py-2 text-base text-text-primary sm:text-sm placeholder:text-text-muted/70 focus:border-accent focus:outline-none",
           error && "border-danger",
           className
         )}
