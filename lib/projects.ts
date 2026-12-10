@@ -22,7 +22,9 @@ export type ScreenKind =
   | "chat"
   | "records"
   | "stock"
-  | "schedule";
+  | "schedule"
+  | "erp"
+  | "assistant";
 
 export interface Deliverable {
   name: string;
@@ -36,7 +38,6 @@ export interface Project {
   sector: string;
   location: string;
   categories: Category[];
-  screen: ScreenKind;
   /** Frase vendedora: el problema resuelto en una linea. */
   headline: string;
   summary: string;
@@ -57,7 +58,6 @@ export const PROJECTS: Project[] = [
     sector: "Pinturería",
     location: "San Rafael, Mendoza",
     categories: ["app", "software", "ecommerce", "marketing"],
-    screen: "delivery",
     featured: true,
     headline: "El reparto con GPS, foto y firma de cada entrega",
     summary:
@@ -86,7 +86,6 @@ export const PROJECTS: Project[] = [
     sector: "Corralón y ferretería",
     location: "San Rafael, Mendoza",
     categories: ["software", "ia", "marketing", "ecommerce"],
-    screen: "search",
     featured: true,
     headline: "201.000 productos de 195 proveedores en un solo buscador",
     summary:
@@ -116,7 +115,6 @@ export const PROJECTS: Project[] = [
     sector: "Salud",
     location: "San Rafael, Mendoza",
     categories: ["app", "web", "software"],
-    screen: "member",
     featured: true,
     headline: "La credencial, la cartilla y los turnos en el celular de cada socio",
     summary:
@@ -145,7 +143,6 @@ export const PROJECTS: Project[] = [
     sector: "Distribuidora de alimentos",
     location: "San Rafael, Mendoza",
     categories: ["app", "software", "web"],
-    screen: "dashboard",
     featured: true,
     headline: "Preventistas, repartidores y supervisores en la misma app",
     summary:
@@ -174,7 +171,6 @@ export const PROJECTS: Project[] = [
     sector: "Ferretería mayorista",
     location: "Mendoza",
     categories: ["software", "app", "ecommerce"],
-    screen: "records",
     featured: true,
     headline: "Reparto, cuentas corrientes y cobranzas con objetivos semanales",
     summary:
@@ -203,7 +199,6 @@ export const PROJECTS: Project[] = [
     sector: "Frigorífico y distribución",
     location: "Mendoza",
     categories: ["app", "software"],
-    screen: "stock",
     featured: true,
     headline: "Cada media res identificada, de la cámara al cliente",
     summary:
@@ -230,7 +225,6 @@ export const PROJECTS: Project[] = [
     sector: "Productor de seguros",
     location: "San Rafael, Mendoza",
     categories: ["software", "web"],
-    screen: "records",
     headline: "Pólizas, cuotas, siniestros y renovaciones en un solo sistema",
     summary:
       "Web pública, sistema interno y portal para que cada asegurado vea sus pólizas y comprobantes.",
@@ -256,7 +250,6 @@ export const PROJECTS: Project[] = [
     sector: "Cerámicos, iluminación y deco",
     location: "San Rafael, Mendoza",
     categories: ["ecommerce", "marketing", "web"],
-    screen: "catalog",
     headline: "Catálogo online, Mercado Libre y redes manejados por nosotros",
     summary:
       "Tienda con catálogo por ambientes y panel para cargar productos, gestión de su cuenta de Mercado Libre y marketing en redes.",
@@ -278,7 +271,6 @@ export const PROJECTS: Project[] = [
     sector: "Espacio de arte y naturaleza para chicos",
     location: "San Rafael, Mendoza",
     categories: ["software", "web"],
-    screen: "schedule",
     headline: "Talleres, asistencia y pagos de cada alumno, ordenados",
     summary:
       "Web con reserva de visitas escolares y sistema para manejar clases, profes, asistencia y pagos.",
@@ -299,7 +291,6 @@ export const PROJECTS: Project[] = [
     sector: "Complejo de cabañas",
     location: "San Rafael, Mendoza",
     categories: ["web", "software"],
-    screen: "booking",
     headline: "Reservas online con seña y el calendario sincronizado con Airbnb y Booking",
     summary:
       "Web con reservas propias y un panel para manejar todo el complejo: huéspedes, tarifas, gastos y mantenimiento.",
@@ -320,7 +311,6 @@ export const PROJECTS: Project[] = [
     sector: "Peña de Boca Juniors",
     location: "Chos Malal, Neuquén",
     categories: ["software", "app"],
-    screen: "member",
     headline: "Carnet con QR y cuota por Mercado Pago para cada socio",
     summary: "Plataforma de socios con alta online, carnet digital verificable, cuotas, tienda, noticias y partidos en vivo.",
     problem: "La peña manejaba a sus socios y las cuotas con planillas sueltas.",
@@ -339,7 +329,6 @@ export const PROJECTS: Project[] = [
     sector: "Instituciones",
     location: "San Rafael, Mendoza",
     categories: ["web"],
-    screen: "catalog",
     headline: "Webs institucionales que la comisión actualiza sola",
     summary:
       "Sitios con panel para publicar noticias, actividades y calendario, y recibir pedidos de asociación.",
@@ -353,30 +342,11 @@ export const PROJECTS: Project[] = [
     integrations: ["Correo"],
   },
   {
-    id: "pyv-automotores",
-    client: "P&V Automotores",
-    sector: "Concesionaria de usados",
-    location: "San Rafael, Mendoza",
-    categories: ["software", "web"],
-    screen: "stock",
-    headline: "Stock de autos, ventas y comisiones en la PC del local",
-    summary: "Programa de escritorio con stock y fotos de cada auto, ventas, señas, gastos y comisiones, más la web de la agencia.",
-    problem: "Gastos por auto, señas y comisiones de los vendedores se calculaban a mano.",
-    deliverables: [
-      { name: "Programa de gestión", detail: "Stock con fotos, ventas, reservas, gastos por vehículo, comisiones e informes." },
-      { name: "Web", detail: "Vidriera de la agencia con ubicación." },
-    ],
-    features: ["Copias de seguridad automáticas", "Recordatorios", "Se instala con un solo archivo"],
-    highlights: [],
-    integrations: [],
-  },
-  {
     id: "olivia-cafe",
     client: "Olivia Pastelería y Café",
     sector: "Gastronomía",
     location: "Mendoza",
     categories: ["web"],
-    screen: "booking",
     headline: "Reservas de mesa y consultas de eventos desde la web",
     summary: "Web con carta, reservas de mesa con disponibilidad, consultas para eventos y panel para el local.",
     problem: "Las reservas y consultas de eventos llegaban desordenadas por mensaje.",
@@ -394,7 +364,6 @@ export const PROJECTS: Project[] = [
     sector: "Indumentaria urbana",
     location: "Argentina",
     categories: ["ecommerce"],
-    screen: "catalog",
     headline: "Tienda online propia, con talles, cuentas y panel de ventas",
     summary: "Ecommerce completo: catálogo con variantes, carrito, pedidos, cuentas de clientes con Google y panel con gráficos.",
     problem: "La marca necesitaba vender online sin depender de una plataforma de terceros.",
@@ -412,7 +381,6 @@ export const PROJECTS: Project[] = [
     sector: "Feria de emprendedores",
     location: "San Rafael, Mendoza",
     categories: ["web", "software"],
-    screen: "schedule",
     headline: "Los puestos de la feria se reservan online",
     summary: "Los emprendedores eligen categoría y reservan su puesto; la organización aprueba desde un panel.",
     problem: "Las inscripciones se manejaban por mensaje y con cupos difíciles de controlar.",

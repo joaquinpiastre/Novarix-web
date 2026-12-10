@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Bullets, PageHeader } from "@/components/Blocks";
-import { Calendar, Clock, Mail, Pin, Video, WhatsApp } from "@/components/Icons";
-import { ADDRESS, BOOKING_EMBED_URL, whatsappUrl } from "@/lib/site";
+import { BookingRequest } from "@/components/BookingRequest";
+import { Calendar, Clock, Mail, Pin, Video } from "@/components/Icons";
+import { ADDRESS, BOOKING_EMBED_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Agendar una reunión",
@@ -17,14 +17,14 @@ const STEPS_CALENDAR = [
   { icon: Video, title: "Charlamos 30 minutos", text: "Por Google Meet, o en la oficina si preferís venir." },
 ];
 
-const STEPS_WHATSAPP = [
-  { icon: WhatsApp, title: "Nos escribís", text: "Contanos qué día y en qué franja te queda cómodo." },
-  { icon: Mail, title: "Te confirmamos", text: "Te pasamos el horario y el link de la videollamada." },
+const STEPS_REQUEST = [
+  { icon: Calendar, title: "Elegís día y horario", text: "De lunes a viernes, por la mañana o por la tarde." },
+  { icon: Mail, title: "Te llega la invitación", text: "De Google Calendar a tu mail, con el link de Google Meet." },
   { icon: Video, title: "Charlamos 30 minutos", text: "Por Google Meet, o en la oficina si preferís venir." },
 ];
 
 export default function AgendarPage() {
-  const steps = BOOKING_EMBED_URL ? STEPS_CALENDAR : STEPS_WHATSAPP;
+  const steps = BOOKING_EMBED_URL ? STEPS_CALENDAR : STEPS_REQUEST;
   return (
     <>
       <PageHeader
@@ -34,7 +34,7 @@ export default function AgendarPage() {
       />
 
       <section className="container-site grid gap-8 pb-20 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <div className="self-start overflow-hidden rounded-3xl border border-line bg-card">
+        <div className="self-start overflow-hidden rounded-3xl border border-line bg-card shadow-card">
           {BOOKING_EMBED_URL ? (
             <iframe
               src={BOOKING_EMBED_URL}
@@ -43,28 +43,7 @@ export default function AgendarPage() {
               loading="lazy"
             />
           ) : (
-            <div className="flex min-h-[420px] flex-col items-center justify-center px-6 py-14 text-center">
-              <span className="inline-flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-                <Calendar size={28} />
-              </span>
-              <h2 className="h-display mt-5 text-3xl">Pedinos un horario por WhatsApp</h2>
-              <p className="mt-3 max-w-md leading-relaxed text-ink-2">
-                Decinos qué día y en qué franja te queda cómodo y te confirmamos la reunión con el link de la videollamada.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={whatsappUrl("Hola Novarix, quiero agendar una reunión. Me queda bien el día:")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn bg-whatsapp text-white hover:brightness-95"
-                >
-                  <WhatsApp size={18} /> Pedir horario por WhatsApp
-                </a>
-                <Link href="/contacto/" className="btn-ghost">
-                  Prefiero dejar un mensaje
-                </Link>
-              </div>
-            </div>
+            <BookingRequest />
           )}
         </div>
 

@@ -11,11 +11,19 @@ export const metadata: Metadata = {
   alternates: { canonical: "/productos/" },
 };
 
+const ART_BG = [
+  "linear-gradient(135deg, #2A0A4E, #7A22E3)",
+  "#EFE4FE",
+  "linear-gradient(160deg, #7A22E3, #C226F4)",
+  "#1C0638",
+  "linear-gradient(135deg, #F7EDFF, #E3CCFD)",
+];
+
 const SCREEN_FOR: Record<string, ScreenKind> = {
   "seller-hub": "dashboard",
   "novarix-ia": "chat",
   "portal-clientes": "schedule",
-  erp: "records",
+  erp: "erp",
 };
 
 export default function ProductosPage() {
@@ -27,7 +35,7 @@ export default function ProductosPage() {
         intro="Las construimos para nuestros clientes y hoy se pueden implementar en cualquier empresa. Te ayudamos a configurarlas, cargar tus datos y capacitar a tu equipo."
       />
       <div className="container-site space-y-6 pb-8">
-        {PRODUCTS.map((p) => (
+        {PRODUCTS.map((p, i) => (
           <section key={p.id} id={p.id} className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-card">
             <div className="grid lg:grid-cols-[1.1fr_1fr]">
               <div className="p-7 sm:p-10">
@@ -44,7 +52,7 @@ export default function ProductosPage() {
                 <Bullets items={p.features} className="mt-7" />
                 <p className="mt-7 text-sm text-muted">Ideal para: {p.forWho}</p>
               </div>
-              <div className="flex items-center justify-center bg-[#EFECE5] px-6 py-12">
+              <div className="flex items-center justify-center px-6 py-12" style={{ background: ART_BG[i % ART_BG.length] }}>
                 <Screen kind={SCREEN_FOR[p.id] ?? "dashboard"} className="w-full max-w-[440px] [&>div]:mx-auto" />
               </div>
             </div>

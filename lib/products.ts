@@ -62,17 +62,17 @@ export const PRODUCTS: Product[] = [
   {
     id: "erp",
     name: "Novarix ERP",
-    tagline: "Gestión completa con facturación electrónica de ARCA",
+    tagline: "Nuestro sistema de gestión, con inteligencia artificial integrada",
     description:
-      "Sistema de gestión para pymes argentinas: artículos, precios, stock, ventas, compras, cuentas corrientes, caja, punto de venta, preventa y reparto, y portales para clientes y proveedores.",
+      "El sistema de gestión propio de Novarix para pymes argentinas: artículos, precios, stock, ventas, compras, cuentas corrientes, caja, punto de venta, preventa y reparto. Con un asistente de IA que conoce tus números y te avisa lo importante.",
     features: [
+      "Asistente con IA: le preguntás por ventas, stock o deudas y te responde con tus datos",
+      "Avisos automáticos: stock bajo, clientes que pasaron su límite, cobros por vencer",
       "Facturación electrónica ARCA (incluye factura de crédito)",
-      "Punto de venta con impresión",
-      "Preventa y reparto",
-      "Portal B2B para tus clientes",
-      "Varias empresas y sucursales",
+      "Punto de venta, preventa y reparto",
+      "Portal para tus clientes y varias sucursales",
     ],
-    status: "proximamente",
+    status: "disponible",
     forWho: "Pymes, distribuidoras y comercios",
   },
 ];

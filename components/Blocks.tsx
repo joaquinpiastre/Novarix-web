@@ -2,15 +2,20 @@ import Link from "next/link";
 import { CATEGORY_LABELS, type Project } from "@/lib/projects";
 import { whatsappUrl } from "@/lib/site";
 import { ArrowRight, Calendar, Check, Plus, WhatsApp } from "./Icons";
-import { PHONE_SCREENS, Screen } from "./Screens";
+import { ProjectArt } from "./ProjectArt";
 
 export function PageHeader({ eyebrow, title, intro, children }: { eyebrow: string; title: React.ReactNode; intro?: string; children?: React.ReactNode }) {
   return (
-    <section className="container-site pb-12 pt-12 sm:pb-16 sm:pt-20">
-      <p className="eyebrow">{eyebrow}</p>
-      <h1 className="h-display mt-4 max-w-4xl text-[40px] leading-[1.02] sm:text-6xl">{title}</h1>
-      {intro && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">{intro}</p>}
-      {children}
+    <section className="relative mb-12 overflow-hidden bg-night text-white sm:mb-16">
+      <svg viewBox="0 0 200 200" className="pointer-events-none absolute -right-20 -top-24 size-[460px] text-brand-magenta/[0.13]" aria-hidden>
+        <path d="M20 180 100 20l80 160" fill="none" stroke="currentColor" strokeWidth="22" strokeLinejoin="round" />
+      </svg>
+      <div className="container-site relative pb-14 pt-12 sm:pb-20 sm:pt-20">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-pink">{eyebrow}</p>
+        <h1 className="mt-4 max-w-4xl font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.03em] sm:text-6xl">{title}</h1>
+        {intro && <p className="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">{intro}</p>}
+        {children}
+      </div>
     </section>
   );
 }
@@ -35,7 +40,7 @@ export function CtaBand({
 }) {
   return (
     <section className="container-site py-20">
-      <div className="relative overflow-hidden rounded-[28px] bg-night px-6 py-14 text-white sm:px-14 sm:py-16">
+      <div className="relative overflow-hidden rounded-[28px] bg-[linear-gradient(135deg,#2A0A4E_0%,#5A12B3_60%,#7A22E3_100%)] px-6 py-14 text-white sm:px-14 sm:py-16">
         <div className="relative max-w-2xl">
           <h2 className="font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">{title}</h2>
           <p className="mt-5 text-lg leading-relaxed text-white/70">{text}</p>
@@ -48,7 +53,7 @@ export function CtaBand({
             </a>
           </div>
         </div>
-        <svg viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-16 -right-10 hidden size-[340px] text-white/[0.06] md:block" aria-hidden>
+        <svg viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-16 -right-10 hidden size-[340px] text-brand-magenta/30 md:block" aria-hidden>
           <path d="M20 180 100 20l80 160" fill="none" stroke="currentColor" strokeWidth="26" strokeLinejoin="round" />
         </svg>
       </div>
@@ -87,18 +92,12 @@ export function Bullets({ items, className = "" }: { items: string[]; className?
 
 /** Tarjeta de un trabajo con su pantalla de muestra. */
 export function ProjectCard({ project, large = false }: { project: Project; large?: boolean }) {
-  const phone = PHONE_SCREENS.has(project.screen);
   return (
     <Link
       href={`/trabajo/${project.id}/`}
       className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card transition-shadow hover:shadow-lift"
     >
-      <div className={`relative flex items-end justify-center overflow-hidden bg-[#EFECE5] px-6 pt-8 ${large ? "h-[340px]" : "h-[280px]"}`}>
-        <Screen
-          kind={project.screen}
-          className={`transition-transform duration-500 group-hover:-translate-y-1.5 ${phone ? "translate-y-10" : "w-full max-w-[460px] translate-y-6"}`}
-        />
-      </div>
+      <ProjectArt id={project.id} hover className={large ? "h-[340px]" : "h-[280px]"} />
       <div className="flex flex-1 flex-col p-6">
         <p className="text-sm text-muted">
           {project.client} · {project.location}
@@ -108,7 +107,7 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
           <div className="flex flex-wrap gap-1.5">
             {project.categories.slice(0, 3).map((c) => (
-              <span key={c} className="rounded-full bg-[#F1EFEA] px-2.5 py-1 text-xs font-medium text-ink-2">
+              <span key={c} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-dark">
                 {CATEGORY_LABELS[c]}
               </span>
             ))}

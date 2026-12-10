@@ -13,7 +13,7 @@ body {
 }
 
 ::selection {
-  background: #ddd0fa;
+  background: #E3CCFD;
 }
 
 @layer components {

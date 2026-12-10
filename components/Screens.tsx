@@ -3,13 +3,13 @@ import type { ScreenKind } from "@/lib/projects";
 // Pantallas de muestra de los sistemas, hechas en codigo. Reproducen como se
 // ven por dentro, con datos inventados (nunca datos reales de clientes).
 
-function BrowserFrame({ url, children, className = "" }: { url: string; children: React.ReactNode; className?: string }) {
+export function BrowserFrame({ url, children, className = "" }: { url: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={`overflow-hidden rounded-xl border border-line bg-white shadow-lift ${className}`}>
-      <div className="flex items-center gap-2 border-b border-line bg-[#FBFAF7] px-3 py-2">
-        <span className="size-2.5 rounded-full bg-[#E5E1D8]" />
-        <span className="size-2.5 rounded-full bg-[#E5E1D8]" />
-        <span className="size-2.5 rounded-full bg-[#E5E1D8]" />
+      <div className="flex items-center gap-2 border-b border-line bg-[#FAF7FE] px-3 py-2">
+        <span className="size-2.5 rounded-full bg-[#E2D8F2]" />
+        <span className="size-2.5 rounded-full bg-[#E2D8F2]" />
+        <span className="size-2.5 rounded-full bg-[#E2D8F2]" />
         <span className="ml-2 truncate rounded-md bg-white px-2.5 py-0.5 text-[10px] text-muted ring-1 ring-line">{url}</span>
       </div>
       <div className="text-[11px] leading-tight text-ink">{children}</div>
@@ -17,7 +17,7 @@ function BrowserFrame({ url, children, className = "" }: { url: string; children
   );
 }
 
-function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+export function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`w-[236px] rounded-[2.2rem] border-[7px] border-ink bg-ink shadow-lift ${className}`}>
       <div className="relative overflow-hidden rounded-[1.7rem] bg-white text-[11px] leading-tight text-ink">
@@ -32,12 +32,12 @@ function PhoneFrame({ children, className = "" }: { children: React.ReactNode; c
   );
 }
 
-function Chip({ tone, children }: { tone: "ok" | "warn" | "brand" | "muted" | "bad"; children: React.ReactNode }) {
+export function Chip({ tone, children }: { tone: "ok" | "warn" | "brand" | "muted" | "bad"; children: React.ReactNode }) {
   const cls = {
     ok: "bg-[#E7F5EC] text-ok",
     warn: "bg-[#FDF1E2] text-warn",
     brand: "bg-brand-soft text-brand",
-    muted: "bg-[#F1EFEA] text-muted",
+    muted: "bg-[#F2ECFB] text-muted",
     bad: "bg-[#FCE9E9] text-[#B42318]",
   }[tone];
   return <span className={`inline-flex rounded-full px-1.5 py-0.5 text-[9px] font-semibold ${cls}`}>{children}</span>;
@@ -58,11 +58,11 @@ function Delivery() {
       </div>
       <svg viewBox="0 0 220 96" className="block w-full bg-[#EEF1EA]" aria-hidden>
         <path d="M0 30h220M0 70h220M40 0v96M120 0v96M180 0v96" stroke="#fff" strokeWidth="7" />
-        <path d="M20 84 40 70h80V30h60l20-18" fill="none" stroke="#6D28D9" strokeWidth="3" strokeDasharray="1 0" />
+        <path d="M20 84 40 70h80V30h60l20-18" fill="none" stroke="#7A22E3" strokeWidth="3" strokeDasharray="1 0" />
         <circle cx="40" cy="70" r="5" fill="#15803D" />
-        <circle cx="120" cy="48" r="6" fill="#6D28D9" stroke="#fff" strokeWidth="2.5" />
-        <circle cx="180" cy="30" r="4.5" fill="#15121C" />
-        <circle cx="200" cy="12" r="4.5" fill="#15121C" />
+        <circle cx="120" cy="48" r="6" fill="#7A22E3" stroke="#fff" strokeWidth="2.5" />
+        <circle cx="180" cy="30" r="4.5" fill="#1A0B2E" />
+        <circle cx="200" cy="12" r="4.5" fill="#1A0B2E" />
       </svg>
       <ul className="divide-y divide-line px-4">
         {stops.map((s) => (
@@ -85,7 +85,7 @@ function Dashboard() {
   return (
     <BrowserFrame url="gestion.tuempresa.com.ar/resumen">
       <div className="grid grid-cols-[92px_1fr]">
-        <div className="space-y-1.5 border-r border-line bg-[#FBFAF7] p-2.5 text-[10px] text-muted">
+        <div className="space-y-1.5 border-r border-line bg-[#FAF7FE] p-2.5 text-[10px] text-muted">
           <p className="mb-2 font-display text-[12px] font-semibold text-ink">Gestión</p>
           {["Resumen", "Ventas", "Cobranzas", "IVA", "Stock", "Clientes"].map((x, i) => (
             <p key={x} className={i === 0 ? "rounded-md bg-brand-soft px-1.5 py-1 font-semibold text-brand" : "px-1.5 py-1"}>
@@ -153,7 +153,7 @@ function Search() {
           <span className="ml-auto rounded bg-brand-soft px-1.5 text-[9px] font-semibold text-brand">IA</span>
         </div>
         <div className="overflow-hidden rounded-lg border border-line">
-          <div className="grid grid-cols-[1.6fr_1fr_0.8fr] bg-[#FBFAF7] px-2 py-1.5 text-[9px] font-semibold text-muted">
+          <div className="grid grid-cols-[1.6fr_1fr_0.8fr] bg-[#FAF7FE] px-2 py-1.5 text-[9px] font-semibold text-muted">
             <span>Producto</span>
             <span>Proveedor</span>
             <span className="text-right">Precio</span>
@@ -187,7 +187,7 @@ function Member() {
               <p className="text-[10px] text-white/70">Socio N° 004512 / 02</p>
             </div>
             <svg viewBox="0 0 21 21" className="size-12 rounded bg-white p-1" aria-hidden>
-              {Array.from({ length: 49 }).map((_, i) => ((i * 7 + (i % 5)) % 3 === 0 ? <rect key={i} x={(i % 7) * 3} y={Math.floor(i / 7) * 3} width="3" height="3" fill="#15121C" /> : null))}
+              {Array.from({ length: 49 }).map((_, i) => ((i * 7 + (i % 5)) % 3 === 0 ? <rect key={i} x={(i % 7) * 3} y={Math.floor(i / 7) * 3} width="3" height="3" fill="#1A0B2E" /> : null))}
             </svg>
           </div>
           <span className="mt-3 inline-flex rounded-full bg-white/15 px-2 py-0.5 text-[9px] font-semibold">● Al día</span>
@@ -200,7 +200,7 @@ function Member() {
             </div>
           ))}
         </div>
-        <div className="rounded-xl bg-[#F6F4EF] p-2.5">
+        <div className="rounded-xl bg-[#F3EDFC] p-2.5">
           <p className="text-[9px] text-muted">Próximo turno</p>
           <p className="font-semibold">Clínica médica · jueves 10:30</p>
         </div>
@@ -223,7 +223,7 @@ function Catalog() {
       <div className="space-y-3 p-3">
         <div className="flex flex-wrap gap-1.5">
           {["Todo", "Baño", "Cocina", "Iluminación", "Pisos"].map((c, i) => (
-            <span key={c} className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${i === 0 ? "bg-ink text-white" : "bg-[#F1EFEA] text-ink-2"}`}>
+            <span key={c} className={`rounded-full px-2 py-0.5 text-[9px] font-semibold ${i === 0 ? "bg-ink text-white" : "bg-[#F2ECFB] text-ink-2"}`}>
               {c}
             </span>
           ))}
@@ -231,7 +231,7 @@ function Catalog() {
         <div className="grid grid-cols-3 gap-2">
           {items.map(([n, p, c]) => (
             <div key={n} className="rounded-lg border border-line p-1.5">
-              <div className="mb-1.5 aspect-square rounded-md" style={{ background: `linear-gradient(135deg, ${c}, #F6F4EF)` }} />
+              <div className="mb-1.5 aspect-square rounded-md" style={{ background: `linear-gradient(135deg, ${c}, #F3EDFC)` }} />
               <p className="truncate text-[10px] font-semibold">{n}</p>
               <p className="text-[10px] text-muted">{p}</p>
             </div>
@@ -263,7 +263,7 @@ function Booking() {
               return (
                 <span
                   key={day}
-                  className={`rounded py-1 ${sel ? "bg-brand font-semibold text-white" : busy.has(day) ? "bg-[#F1EFEA] text-muted line-through" : "bg-white ring-1 ring-line"}`}
+                  className={`rounded py-1 ${sel ? "bg-brand font-semibold text-white" : busy.has(day) ? "bg-[#F2ECFB] text-muted line-through" : "bg-white ring-1 ring-line"}`}
                 >
                   {day}
                 </span>
@@ -280,7 +280,7 @@ function Booking() {
             <p className="text-[9px] text-muted">Estadía</p>
             <p className="font-semibold">14 al 17 de enero · 3 noches</p>
           </div>
-          <div className="flex justify-between rounded-lg bg-[#FBFAF7] p-2">
+          <div className="flex justify-between rounded-lg bg-[#FAF7FE] p-2">
             <span>Seña 30%</span>
             <span className="font-semibold">$ 162.000</span>
           </div>
@@ -302,7 +302,7 @@ function Chat() {
           <p className="text-[9px] text-ok">en línea</p>
         </div>
       </div>
-      <div className="space-y-2 bg-[#EFEBE3] px-3 py-3">
+      <div className="space-y-2 bg-[#EDE6F7] px-3 py-3">
         <p className="max-w-[80%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5">Hola! Tienen cemento? Hacen envíos a Las Paredes?</p>
         <p className="ml-auto max-w-[85%] rounded-xl rounded-tr-sm bg-[#DCF6C9] px-2.5 py-1.5">
           ¡Hola! Sí, tenemos cemento de 50 kg a $ 11.900. Enviamos a Las Paredes los martes y jueves. ¿Cuántas bolsas necesitás?
@@ -314,7 +314,7 @@ function Chat() {
         <p className="text-center text-[9px] text-muted">Conversación derivada a Ventas</p>
       </div>
       <div className="flex gap-2 p-2.5">
-        <span className="flex-1 rounded-full bg-[#F1EFEA] px-3 py-1.5 text-muted">Mensaje</span>
+        <span className="flex-1 rounded-full bg-[#F2ECFB] px-3 py-1.5 text-muted">Mensaje</span>
       </div>
     </PhoneFrame>
   );
@@ -337,7 +337,7 @@ function Records() {
           </div>
           <p className="font-display text-[14px] font-semibold text-ok">72%</p>
         </div>
-        <div className="h-1.5 overflow-hidden rounded-full bg-[#F1EFEA]">
+        <div className="h-1.5 overflow-hidden rounded-full bg-[#F2ECFB]">
           <div className="h-full w-[72%] rounded-full bg-ok" />
         </div>
         <div className="overflow-hidden rounded-lg border border-line">
@@ -352,7 +352,7 @@ function Records() {
         </div>
         <div className="flex gap-2">
           <span className="rounded-md bg-ink px-2 py-1 text-[9px] font-semibold text-white">Generar recibo PDF</span>
-          <span className="rounded-md bg-[#F1EFEA] px-2 py-1 text-[9px] font-semibold">Enviar recordatorio</span>
+          <span className="rounded-md bg-[#F2ECFB] px-2 py-1 text-[9px] font-semibold">Enviar recordatorio</span>
         </div>
       </div>
     </BrowserFrame>
@@ -416,7 +416,7 @@ function Schedule() {
                 <p className="text-[9px] text-brand">10:00</p>
                 <p className="font-semibold">{a}</p>
               </div>
-              <div className="rounded-md bg-[#F1EFEA] p-1.5">
+              <div className="rounded-md bg-[#F2ECFB] p-1.5">
                 <p className="text-[9px] text-muted">17:30</p>
                 <p className="font-semibold">{b}</p>
               </div>
@@ -432,6 +432,94 @@ function Schedule() {
   );
 }
 
+function Erp() {
+  const rows = [
+    ["Factura A 0003-00012845", "Corralón Sur", "$ 1.284.500"],
+    ["Factura B 0003-00031102", "Consumidor final", "$ 86.400"],
+    ["Nota de crédito A 0003-00000412", "Taller El Cerro", "$ -42.000"],
+  ];
+  return (
+    <BrowserFrame url="erp.novarix.agency/inicio">
+      <div className="grid grid-cols-[96px_1fr]">
+        <div className="space-y-1 bg-brand-ink p-2.5 text-[10px] text-white/60">
+          <p className="mb-2 font-display text-[12px] font-semibold text-white">Novarix ERP</p>
+          {["Inicio", "Ventas", "Stock", "Compras", "Ctas. ctes.", "Caja", "Facturación", "Reparto"].map((x, i) => (
+            <p key={x} className={i === 0 ? "rounded-md bg-white/15 px-1.5 py-1 font-semibold text-white" : "px-1.5 py-1"}>
+              {x}
+            </p>
+          ))}
+        </div>
+        <div className="space-y-2.5 p-3">
+          <div className="grid grid-cols-3 gap-2">
+            {[
+              ["Vendido hoy", "$ 3,9 M", "+8% vs. ayer"],
+              ["A cobrar", "$ 12,7 M", "34 clientes"],
+              ["Stock bajo", "18", "artículos"],
+            ].map(([a, b, c]) => (
+              <div key={a} className="rounded-lg border border-line p-2">
+                <p className="text-[9px] text-muted">{a}</p>
+                <p className="font-display text-[14px] font-semibold">{b}</p>
+                <p className="text-[9px] text-muted">{c}</p>
+              </div>
+            ))}
+          </div>
+          <div className="rounded-lg border border-brand/30 bg-brand-soft/60 p-2">
+            <p className="text-[9px] font-semibold text-brand">✦ Asistente IA</p>
+            <p className="mt-0.5">3 clientes pasaron su límite de crédito. ¿Les mando el resumen de cuenta por mail?</p>
+            <div className="mt-1.5 flex gap-1.5">
+              <span className="rounded-md bg-brand px-2 py-0.5 text-[9px] font-semibold text-white">Enviar</span>
+              <span className="rounded-md bg-white px-2 py-0.5 text-[9px] font-semibold ring-1 ring-line">Ver clientes</span>
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-lg border border-line">
+            {rows.map(([a, b, c]) => (
+              <div key={a} className="grid grid-cols-[1.5fr_1fr_auto] items-center gap-2 border-b border-line px-2 py-1.5 last:border-0">
+                <span className="truncate font-semibold">{a}</span>
+                <span className="truncate text-muted">{b}</span>
+                <span className="flex items-center gap-1.5">
+                  {c} <Chip tone="ok">CAE ✓</Chip>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </BrowserFrame>
+  );
+}
+
+function Assistant() {
+  return (
+    <PhoneFrame>
+      <div className="flex items-center gap-2 border-b border-line px-3 pb-2">
+        <span className="flex size-7 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-white">✦</span>
+        <div>
+          <p className="font-semibold">Asistente Novarix</p>
+          <p className="text-[9px] text-muted">Conectado a tu ERP</p>
+        </div>
+      </div>
+      <div className="space-y-2 bg-[#FAF7FE] px-3 py-3">
+        <p className="ml-auto max-w-[80%] rounded-xl rounded-tr-sm bg-brand px-2.5 py-1.5 text-white">¿Cuánto vendimos esta semana en la sucursal Centro?</p>
+        <div className="max-w-[90%] rounded-xl rounded-tl-sm bg-white px-2.5 py-2 ring-1 ring-line">
+          <p>
+            <b>$ 12,4 M</b>, un 8% más que la semana pasada. Lo más vendido: látex interior 20 L.
+          </p>
+          <div className="mt-2 flex h-10 items-end gap-1">
+            {[40, 55, 48, 70, 62, 85, 92].map((h, i) => (
+              <span key={i} className={`flex-1 rounded-sm ${i === 6 ? "bg-brand-magenta" : "bg-brand/30"}`} style={{ height: `${h}%` }} />
+            ))}
+          </div>
+        </div>
+        <p className="ml-auto max-w-[75%] rounded-xl rounded-tr-sm bg-brand px-2.5 py-1.5 text-white">Armame el pedido de reposición</p>
+        <p className="max-w-[85%] rounded-xl rounded-tl-sm bg-white px-2.5 py-1.5 ring-1 ring-line">Listo: 18 artículos a 4 proveedores. ¿Lo reviso con vos?</p>
+      </div>
+      <div className="p-2.5">
+        <span className="block rounded-full bg-[#F2ECFB] px-3 py-1.5 text-muted">Preguntale a tu sistema…</span>
+      </div>
+    </PhoneFrame>
+  );
+}
+
 const SCREENS: Record<ScreenKind, () => JSX.Element> = {
   delivery: Delivery,
   dashboard: Dashboard,
@@ -443,9 +531,11 @@ const SCREENS: Record<ScreenKind, () => JSX.Element> = {
   records: Records,
   stock: Stock,
   schedule: Schedule,
+  erp: Erp,
+  assistant: Assistant,
 };
 
-export const PHONE_SCREENS = new Set<ScreenKind>(["delivery", "member", "chat", "stock"]);
+export const PHONE_SCREENS = new Set<ScreenKind>(["delivery", "member", "chat", "stock", "assistant"]);
 
 export function Screen({ kind, className = "" }: { kind: ScreenKind; className?: string }) {
   const S = SCREENS[kind];

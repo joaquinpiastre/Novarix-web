@@ -53,47 +53,52 @@ export default function HomePage() {
   return (
     <>
       {/* ===== Portada ===== */}
-      <section className="container-site grid items-center gap-12 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
-        <div>
-          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm text-ink-2">
-            <span className="size-2 rounded-full bg-ok" /> Equipo de desarrollo y marketing en San Rafael, Mendoza
-          </p>
-          <h1 className="h-display mt-6 text-[44px] leading-[0.98] sm:text-[64px] lg:text-[72px]">
-            El sistema, la app y el marketing que tu negocio necesita.
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">
-            Hacemos el software que usás todos los días (reparto, stock, cobranzas, turnos, reservas) y el marketing que te trae
-            clientes. A medida, con soporte y con gente que podés llamar.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/agendar/" className="btn-brand">
-              <Calendar size={18} /> Agendá una reunión sin costo
-            </Link>
-            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-              <WhatsApp size={18} className="text-whatsapp" /> Escribinos por WhatsApp
-            </a>
+      <section className="relative overflow-hidden bg-night text-white">
+        <svg viewBox="0 0 200 200" className="pointer-events-none absolute -right-24 -top-10 size-[560px] text-brand-magenta/[0.13]" aria-hidden>
+          <path d="M20 180 100 20l80 160" fill="none" stroke="currentColor" strokeWidth="22" strokeLinejoin="round" />
+        </svg>
+        <svg viewBox="0 0 200 200" className="pointer-events-none absolute -bottom-40 -left-32 size-[420px] text-brand/[0.22]" aria-hidden>
+          <path d="M20 180 100 20l80 160" fill="none" stroke="currentColor" strokeWidth="22" strokeLinejoin="round" />
+        </svg>
+        <div className="container-site relative grid items-center gap-12 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:pb-28">
+          <div>
+            <h1 className="font-display text-[44px] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-[64px] lg:text-[72px]">
+              El sistema, la app y el marketing que tu negocio <span className="text-brand-pink">necesita.</span>
+            </h1>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/75 sm:text-xl">
+              Hacemos el software que usás todos los días (reparto, stock, cobranzas, turnos, reservas) y el marketing que te trae
+              clientes. A medida, con soporte y con gente que podés llamar.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link href="/agendar/" className="btn bg-brand-magenta text-white hover:bg-[#A915D9]">
+                <Calendar size={18} /> Agendá una reunión sin costo
+              </Link>
+              <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn border border-white/25 text-white hover:border-white/60">
+                <WhatsApp size={18} className="text-whatsapp" /> Escribinos por WhatsApp
+              </a>
+            </div>
+            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-white/15 pt-6">
+              {[
+                ["+35", "proyectos entregados"],
+                ["+30", "negocios e instituciones"],
+                ["24 h", "para responderte"],
+              ].map(([n, l]) => (
+                <div key={l}>
+                  <dt className="font-display text-3xl font-semibold tracking-tight">{n}</dt>
+                  <dd className="mt-1 text-sm leading-snug text-white/60">{l}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6">
-            {[
-              ["+35", "proyectos entregados"],
-              ["+30", "negocios e instituciones"],
-              ["24 h", "para responderte"],
-            ].map(([n, l]) => (
-              <div key={l}>
-                <dt className="font-display text-3xl font-semibold tracking-tight">{n}</dt>
-                <dd className="mt-1 text-sm leading-snug text-muted">{l}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <div className="relative mx-auto w-full max-w-[560px] pb-10 lg:pb-0">
-          <Screen kind="dashboard" className="w-full" />
-          <Screen kind="delivery" className="absolute -bottom-6 -left-4 hidden scale-[0.82] sm:block lg:-left-12" />
+          <div className="relative mx-auto w-full max-w-[600px] pb-10 sm:pl-24 lg:pb-0">
+            <Screen kind="erp" className="w-full" />
+            <Screen kind="assistant" className="absolute -bottom-20 left-0 hidden origin-bottom-left scale-[0.7] sm:block" />
+          </div>
         </div>
       </section>
 
       {/* ===== Clientes ===== */}
-      <section className="border-y border-line bg-white/60">
+      <section className="border-b border-line bg-white">
         <div className="container-site py-8">
           <p className="text-center text-sm text-muted">Trabajamos con comercios, distribuidoras, instituciones y empresas como</p>
           <ul className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3">

@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#F6F4EF" };
+export const viewport: Viewport = { themeColor: "#F3EDFC" };
 
 const jsonLd = {
   "@context": "https://schema.org",

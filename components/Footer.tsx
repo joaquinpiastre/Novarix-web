@@ -38,6 +38,11 @@ export function Footer() {
         <div>
           <p className="text-sm font-semibold text-white">Servicios</p>
           <ul className="mt-4 space-y-2.5 text-[15px]">
+            <li>
+              <Link href="/servicios/#novarix-erp" className="font-semibold text-brand-pink hover:text-white">
+                Novarix ERP con IA
+              </Link>
+            </li>
             {SERVICES.map((s) => (
               <li key={s.id}>
                 <Link href={`/servicios/#${s.id}`} className="hover:text-white">

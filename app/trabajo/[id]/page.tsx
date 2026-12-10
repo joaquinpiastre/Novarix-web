@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Bullets, CtaBand, ProjectCard } from "@/components/Blocks";
 import { ArrowRight, ArrowUpRight } from "@/components/Icons";
-import { PHONE_SCREENS, Screen } from "@/components/Screens";
+import { ProjectArt } from "@/components/ProjectArt";
 import { CATEGORY_LABELS, PROJECTS, projectById } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -24,7 +24,6 @@ export function generateMetadata({ params }: { params: { id: string } }): Metada
 export default function ProjectPage({ params }: { params: { id: string } }) {
   const p = projectById(params.id);
   if (!p) notFound();
-  const phone = PHONE_SCREENS.has(p.screen);
   const others = PROJECTS.filter((x) => x.id !== p.id && x.categories.some((c) => p.categories.includes(c))).slice(0, 3);
 
   return (
@@ -54,9 +53,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
               </a>
             )}
           </div>
-          <div className="flex min-h-[360px] items-center justify-center rounded-[28px] bg-[#EFECE5] p-8">
-            <Screen kind={p.screen} className={phone ? "" : "w-full max-w-[480px]"} />
-          </div>
+          <ProjectArt id={p.id} className="h-[400px] rounded-[28px] sm:h-[440px]" />
         </div>
       </section>
 
