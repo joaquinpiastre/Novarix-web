@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/lib/projects";
-import { whatsappUrl } from "@/lib/site";
-import { ArrowRight, Calendar, Check, Plus, WhatsApp } from "./Icons";
+import { SOCIALS, whatsappUrl } from "@/lib/site";
+import { ArrowRight, Calendar, Check, Instagram, Plus, WhatsApp } from "./Icons";
 import { ProjectArt } from "./ProjectArt";
 
 export function PageHeader({ eyebrow, title, intro, children }: { eyebrow: string; title: React.ReactNode; intro?: string; children?: React.ReactNode }) {
@@ -110,15 +110,29 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
 }
 
 export function WhatsAppFloat() {
+  const instagram = SOCIALS.find((s) => s.name === "Instagram");
   return (
-    <a
-      href={whatsappUrl()}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="Escribinos por WhatsApp"
-      className="fixed bottom-5 right-5 z-30 inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lift transition-transform hover:scale-105 print:hidden"
-    >
-      <WhatsApp size={28} />
-    </a>
+    <div className="fixed bottom-5 right-5 z-30 flex flex-col items-center gap-3 print:hidden">
+      {instagram && (
+        <a
+          href={instagram.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Seguinos en Instagram"
+          className="inline-flex size-14 items-center justify-center rounded-full bg-[linear-gradient(45deg,#F58529,#DD2A7B_45%,#8134AF_75%,#515BD4)] text-white shadow-lift transition-transform hover:scale-105"
+        >
+          <Instagram size={28} />
+        </a>
+      )}
+      <a
+        href={whatsappUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Escribinos por WhatsApp"
+        className="inline-flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lift transition-transform hover:scale-105"
+      >
+        <WhatsApp size={28} />
+      </a>
+    </div>
   );
 }
