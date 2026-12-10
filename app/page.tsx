@@ -1,596 +1,259 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { HomeHero } from "@/components/HomeHero";
-import { BrandMark } from "@/components/BrandLogo";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { AnimatedCounter } from "@/components/AnimatedCounter";
-import { HomeProcess } from "@/components/HomeProcess";
+import { Bullets, CtaBand, Faq, ProjectCard, SectionTitle } from "@/components/Blocks";
+import { ArrowRight, Calendar, WhatsApp } from "@/components/Icons";
+import { Screen } from "@/components/Screens";
+import { CLIENT_NAMES, PROJECTS } from "@/lib/projects";
+import { PRODUCTS } from "@/lib/products";
+import { SERVICES } from "@/lib/services";
+import { whatsappUrl } from "@/lib/site";
+import { HOME_FAQ, TESTIMONIALS } from "@/lib/content";
 
-export const metadata: Metadata = {
-  title: "Inicio",
-  description:
-    "Novarix Digital Agency: desarrollo de software, marketing digital, consultoría IT y automatización con IA en Argentina.",
-  openGraph: {
-    title: "Novarix Digital Agency — Tecnología que escala",
-    description:
-      "Transformamos negocios con desarrollo, marketing e inteligencia artificial integrados.",
-    url: "/",
-  },
-};
-
-function IconDev() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-10 w-10" fill="none" aria-hidden>
-      <path
-        d="M16 18l-8 6 8 6M32 18l8 6-8 6M28 14l-8 20"
-        stroke="url(#g1)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <defs>
-        <linearGradient id="g1" x1="8" y1="12" x2="40" y2="36" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a855f7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconMarketing() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-10 w-10" fill="none" aria-hidden>
-      <path
-        d="M10 34V22l8-4 8 4 12-6v12"
-        stroke="url(#g2)"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="10" cy="34" r="3" fill="#7b2ff7" />
-      <circle cx="26" cy="22" r="3" fill="#a855f7" />
-      <circle cx="38" cy="16" r="3" fill="#c026d3" />
-      <defs>
-        <linearGradient id="g2" x1="10" y1="14" x2="38" y2="34" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconConsulting() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-10 w-10" fill="none" aria-hidden>
-      <rect
-        x="8"
-        y="12"
-        width="32"
-        height="26"
-        rx="4"
-        stroke="url(#g3)"
-        strokeWidth="2.2"
-      />
-      <path d="M14 20h20M14 26h12M14 32h8" stroke="#a78bca" strokeWidth="2" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="g3" x1="8" y1="12" x2="40" y2="38" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4a1a9e" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconAI() {
-  return (
-    <svg viewBox="0 0 48 48" className="h-10 w-10" fill="none" aria-hidden>
-      <circle cx="24" cy="24" r="8" stroke="url(#g4)" strokeWidth="2.2" />
-      <path
-        d="M24 8v6M24 34v6M8 24h6M34 24h6M12.5 12.5l4 4M31.5 31.5l4 4M35.5 12.5l-4 4M16.5 31.5l-4 4"
-        stroke="#a855f7"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <defs>
-        <linearGradient id="g4" x1="14" y1="14" x2="34" y2="34" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-const services = [
+const PROBLEMS = [
   {
-    title: "Desarrollo web y software",
-    body:
-      "Construimos plataformas digitales, sistemas a medida y experiencias web que convierten visitantes en clientes, incluyendo sistemas de gestión de stock, pedidos, reparto y tracking de repartidores.",
-    icon: IconDev,
+    pain: "Tus repartidores salen y no sabés qué está pasando",
+    fix: "App de reparto con ruta del día, GPS y comprobante de entrega con foto y firma.",
+    href: "/trabajo/del-centro-pinturerias/",
   },
   {
-    title: "Marketing digital y Ads",
-    body:
-      "Estrategia SEO, campañas en Google y Meta optimizadas para generar demanda real con cada peso invertido.",
-    icon: IconMarketing,
+    pain: "No sabés quién te debe ni cuánto se cobró esta semana",
+    fix: "Cuentas corrientes, recibos en PDF y objetivos de cobranza por persona.",
+    href: "/trabajo/el-mana/",
   },
   {
-    title: "Consultoría IT",
-    body:
-      "Analizamos, planificamos y ejecutamos la transformación tecnológica de tu empresa con un roadmap claro.",
-    icon: IconConsulting,
+    pain: "Tu sistema tiene los datos pero no te muestra nada útil",
+    fix: "Tableros de ventas, IVA y stock conectados a Flexxus, GURU o tus planillas.",
+    href: "/trabajo/full-advance/",
   },
   {
-    title: "Asistente de IA y CRM",
-    body:
-      "Un asistente que responde tu WhatsApp automáticamente las 24 horas, toma pedidos y agenda turnos, con un CRM que ordena todos tus clientes y conversaciones en un solo lugar.",
-    icon: IconAI,
+    pain: "Comparar precios de proveedores te lleva horas",
+    fix: "Un buscador con todas las listas de precios, en cualquier formato, al día.",
+    href: "/trabajo/punto-gardenia/",
+  },
+  {
+    pain: "Te escriben por WhatsApp más de lo que podés responder",
+    fix: "Asistente que responde con tu información y te pasa los clientes listos para cerrar.",
+    href: "/productos/#novarix-ia",
+  },
+  {
+    pain: "Tus clientes te llaman para cosas que podrían resolver solos",
+    fix: "Una app o un portal donde ven su cuenta, sus turnos o sus reservas.",
+    href: "/trabajo/hospital-espanol/",
   },
 ];
 
-function IconInstant() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <path
-        d="M17 4L7 18h7l-1 10 11-16h-7l1-8z"
-        stroke="url(#gInstant)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <defs>
-        <linearGradient id="gInstant" x1="7" y1="4" x2="24" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a855f7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconOrders() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <rect x="6" y="4" width="20" height="24" rx="2" stroke="url(#gOrders)" strokeWidth="2" />
-      <path d="M11 11h10M11 16h10M11 21h6" stroke="#a78bca" strokeWidth="1.8" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="gOrders" x1="6" y1="4" x2="26" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconSchedule() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <rect x="5" y="7" width="22" height="19" rx="3" stroke="url(#gSchedule)" strokeWidth="2" />
-      <path d="M5 13h22M11 4v6M21 4v6" stroke="#a78bca" strokeWidth="2" strokeLinecap="round" />
-      <circle cx="16" cy="19" r="2.2" fill="#c026d3" />
-      <defs>
-        <linearGradient id="gSchedule" x1="5" y1="7" x2="27" y2="26" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4a1a9e" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconHandoff() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <circle cx="10" cy="11" r="4" stroke="url(#gHandoff)" strokeWidth="2" />
-      <path d="M4 27c0-5 3-8 6-8s6 3 6 8" stroke="#a78bca" strokeWidth="2" strokeLinecap="round" />
-      <path d="M19 15l4 4-4 4M23 19h-9" stroke="#c026d3" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <defs>
-        <linearGradient id="gHandoff" x1="6" y1="7" x2="14" y2="15" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconCRM() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <rect x="4" y="6" width="24" height="20" rx="2" stroke="url(#gCRM)" strokeWidth="2" />
-      <circle cx="11" cy="14" r="2.5" stroke="#a78bca" strokeWidth="1.8" />
-      <path d="M7 22c0-2.5 1.8-4 4-4s4 1.5 4 4M19 12h6M19 17h6M19 22h4" stroke="#a78bca" strokeWidth="1.8" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="gCRM" x1="4" y1="6" x2="28" y2="26" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconFollowUp() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <path
-        d="M16 6a10 10 0 100 20 10 10 0 000-20z"
-        stroke="url(#gFollowUp)"
-        strokeWidth="2"
-      />
-      <path d="M16 11v6l4 3" stroke="#a78bca" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <defs>
-        <linearGradient id="gFollowUp" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#4a1a9e" />
-          <stop offset="1" stopColor="#a855f7" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconCampaign() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <path d="M5 13v6h5l8 5V8l-8 5H5z" stroke="url(#gCampaign)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M23 12a6 6 0 010 8" stroke="#a78bca" strokeWidth="2" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="gCampaign" x1="5" y1="8" x2="23" y2="24" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7b2ff7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-function IconReports() {
-  return (
-    <svg viewBox="0 0 32 32" className="h-8 w-8" fill="none" aria-hidden>
-      <path d="M6 26V13M14 26V6M22 26v-9M26 26H6" stroke="url(#gReports)" strokeWidth="2.2" strokeLinecap="round" />
-      <defs>
-        <linearGradient id="gReports" x1="6" y1="6" x2="26" y2="26" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#a855f7" />
-          <stop offset="1" stopColor="#c026d3" />
-        </linearGradient>
-      </defs>
-    </svg>
-  );
-}
-
-const aiFeatures = [
-  {
-    title: "Responde al instante, 24/7",
-    body: "Contesta las consultas frecuentes con el tono de tu marca, sin demoras ni ausencias.",
-    icon: IconInstant,
-  },
-  {
-    title: "Toma pedidos y cotiza",
-    body: "Arma el pedido o presupuesto y lo deja listo para tu equipo.",
-    icon: IconOrders,
-  },
-  {
-    title: "Agenda turnos y reservas",
-    body: "Coordina citas, reservas y entregas sin cruces de horario.",
-    icon: IconSchedule,
-  },
-  {
-    title: "Deriva a una persona cuando hace falta",
-    body: "Cuando la conversación lo requiere, pasa el chat a tu equipo sin fricción.",
-    icon: IconHandoff,
-  },
-  {
-    title: "CRM integrado",
-    body: "Todos los contactos, conversaciones y clientes ordenados en un solo panel. Sabés con quién hablaste, qué te preguntaron y en qué estado está cada oportunidad.",
-    icon: IconCRM,
-  },
-  {
-    title: "Seguimiento automático de clientes",
-    body: "Mensajes de seguimiento y recordatorios automáticos para que ningún cliente quede sin respuesta.",
-    icon: IconFollowUp,
-  },
-  {
-    title: "Campañas y mensajes masivos",
-    body: "Enviá promociones y novedades a tu base de clientes de forma segmentada.",
-    icon: IconCampaign,
-  },
-  {
-    title: "Reportes y métricas",
-    body: "Cuántos mensajes entran, cuántos se responden solos y cuánto se vende, en tiempo real.",
-    icon: IconReports,
-  },
-];
-
-const why = [
-  {
-    title: "Integración total",
-    body: "Un solo equipo para producto, crecimiento y operación tecnológica. Menos reuniones, más ejecución.",
-    icon: (
-      <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden>
-        <path
-          d="M6 16h20M16 6v20"
-          stroke="#a855f7"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle cx="16" cy="16" r="10" stroke="rgba(168,85,247,0.35)" strokeWidth="1.5" />
-      </svg>
-    ),
-  },
-  {
-    title: "Resultados desde el día uno",
-    body: "Priorizamos entregables que impacten rápido en tu negocio, sin perder de vista la visión de largo plazo.",
-    icon: (
-      <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden>
-        <path
-          d="M6 22l8-8 6 6 8-10"
-          stroke="#7b2ff7"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    ),
-  },
-  {
-    title: "Sin burocracia",
-    body: "Comunicación directa, decisiones ágiles y transparencia en cada etapa del proyecto.",
-    icon: (
-      <svg className="h-8 w-8" viewBox="0 0 32 32" fill="none" aria-hidden>
-        <path
-          d="M8 20c4-6 12-6 16 0"
-          stroke="#c026d3"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <circle cx="10" cy="12" r="2" fill="#a855f7" />
-        <circle cx="22" cy="12" r="2" fill="#a855f7" />
-      </svg>
-    ),
-  },
-];
-
-const testimonials = [
-  {
-    initials: "CE",
-    name: "Equipo Ceramicasa",
-    role: "San Rafael · Web y marketing",
-    quote:
-      "Necesitábamos que la web reflejara el catálogo y la seriedad del negocio, y que el marketing acompañe. Hoy tenemos un canal claro para clientes y un equipo que entiende comercio, no solo pantallas.",
-  },
-  {
-    initials: "HS",
-    name: "Hospital Español del Sur",
-    role: "Institución · Mendoza",
-    quote:
-      "La web institucional y la app para socios nos permitieron ordenar información y trámites en un solo ecosistema multiplataforma. La implementación fue pensada para usuarios reales, no solo para el escritorio.",
-  },
-  {
-    initials: "TR",
-    name: "Equipo Tirua",
-    role: "Plataforma de gestión",
-    quote:
-      "Armamos pagos, administración y herramientas operativas en un mismo sistema. Novarix entendió el modelo de negocio y fue iterando con nosotros hasta que el flujo diario realmente cerró.",
-  },
+const STEPS = [
+  { n: "01", title: "Reunión", text: "30 minutos para entender tu negocio y qué querés resolver. Sin costo." },
+  { n: "02", title: "Propuesta", text: "Te pasamos por escrito qué vamos a hacer, cuánto cuesta y en cuánto tiempo." },
+  { n: "03", title: "Desarrollo", text: "Te mostramos avances cada semana. Lo vas usando y ajustando mientras se construye." },
+  { n: "04", title: "Puesta en marcha", text: "Capacitamos a tu equipo, cargamos tus datos y te acompañamos con soporte." },
 ];
 
 export default function HomePage() {
+  const featured = PROJECTS.filter((p) => p.featured).slice(0, 4);
   return (
     <>
-      <HomeHero />
-
-      <section className="relative px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              Lo que <span className="gradient-text">hacemos</span>
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg text-text-secondary">
-              Cuatro pilares para escalar tu negocio con tecnología y crecimiento
-              medible.
-            </p>
-          </ScrollReveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {services.map((s, i) => (
-              <ScrollReveal key={s.title} delay={i * 0.1}>
-                <article className="glass group relative flex h-full flex-col rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow-sm">
-                  <div className="mb-5 inline-flex rounded-xl border border-border-subtle bg-bg-secondary/40 p-3 transition-colors group-hover:border-purple-bright/30">
-                    <s.icon />
-                  </div>
-                  <h3 className="font-display text-xl font-semibold text-text-primary">
-                    {s.title}
-                  </h3>
-                  <p className="mt-3 flex-1 text-text-secondary leading-relaxed">{s.body}</p>
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden border-y border-border-subtle bg-bg-secondary/30 px-4 py-20 sm:px-6 lg:px-8">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,rgba(123,47,247,0.25),transparent_65%)]"
-          aria-hidden
-        />
-        <div className="relative mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
-              Un asistente que responde tu <span className="gradient-text">WhatsApp</span> las 24 horas
-            </h2>
-            <p className="mt-4 max-w-2xl text-lg text-text-secondary">
-              Cada mensaje sin responder es un cliente que se pierde. El asistente de
-              Novarix atiende, responde consultas, toma pedidos y agenda turnos solo,
-              de día y de noche, incluso fines de semana.
-            </p>
-          </ScrollReveal>
-          <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {aiFeatures.map((f, i) => (
-              <ScrollReveal key={f.title} delay={i * 0.06}>
-                <article className="glass group relative flex h-full flex-col rounded-2xl p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow-sm">
-                  <div className="mb-4 inline-flex w-fit rounded-xl border border-border-subtle bg-bg-secondary/40 p-2.5 transition-colors group-hover:border-purple-bright/30">
-                    <f.icon />
-                  </div>
-                  <h3 className="font-display text-base font-semibold text-text-primary">
-                    {f.title}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-text-secondary">
-                    {f.body}
-                  </p>
-                </article>
-              </ScrollReveal>
-            ))}
-          </div>
-          <ScrollReveal delay={0.2}>
-            <div className="mt-14 text-center">
-              <Link
-                href="/contacto"
-                className="glow-btn inline-flex items-center justify-center rounded-full bg-white px-10 py-4 text-base font-semibold text-violet-dark transition-transform hover:scale-[1.03] focus-ring"
-              >
-                Quiero verlo funcionando
-              </Link>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      <section className="border-y border-border-subtle bg-bg-secondary/30 px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
-              Por qué <span className="gradient-text">Novarix</span>
-            </h2>
-          </ScrollReveal>
-          <div className="mt-14 grid gap-8 md:grid-cols-3">
-            {why.map((w, i) => (
-              <ScrollReveal key={w.title} delay={i * 0.12}>
-                <div className="rounded-2xl border border-border-subtle bg-bg-primary/40 p-8 transition-all duration-300 hover:border-purple-bright/35 hover:shadow-glow-sm">
-                  <div className="mb-4">{w.icon}</div>
-                  <h3 className="font-display text-lg font-semibold text-text-primary">
-                    {w.title}
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed text-text-secondary">{w.body}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="text-center font-display text-3xl font-bold sm:text-4xl">
-              Números que <span className="gradient-text">hablan</span>
-            </h2>
-          </ScrollReveal>
-          <div className="mt-14 grid grid-cols-2 gap-8 lg:grid-cols-4">
-            <ScrollReveal className="text-center" delay={0}>
-              <p className="font-display text-4xl font-bold text-text-primary sm:text-5xl">
-                <AnimatedCounter value={3} prefix="+" suffix=" años" />
-              </p>
-              <p className="mt-2 text-sm text-text-secondary">Experiencia en el sector</p>
-            </ScrollReveal>
-            <ScrollReveal className="text-center" delay={0.08}>
-              <p className="font-display text-4xl font-bold text-text-primary sm:text-5xl">
-                <AnimatedCounter value={15} prefix="+" suffix=" proyectos" />
-              </p>
-              <p className="mt-2 text-sm text-text-secondary">Entregados</p>
-            </ScrollReveal>
-            <ScrollReveal className="text-center" delay={0.16}>
-              <p className="font-display text-4xl font-bold text-text-primary sm:text-5xl">
-                <AnimatedCounter value={100} suffix="%" />
-              </p>
-              <p className="mt-2 text-sm text-text-secondary">Clientes satisfechos</p>
-            </ScrollReveal>
-            <ScrollReveal className="text-center" delay={0.24}>
-              <p className="font-display text-4xl font-bold text-text-primary sm:text-5xl">
-                <AnimatedCounter value={6} prefix="+" suffix=" rubros" />
-              </p>
-              <p className="mt-2 text-sm text-text-secondary">
-                Comercio, salud, servicios locales, transporte, gastronomía y más
-              </p>
-            </ScrollReveal>
-          </div>
-        </div>
-      </section>
-
-      <section className="px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              Cómo <span className="gradient-text">trabajamos</span>
-            </h2>
-            <p className="mt-4 max-w-xl text-text-secondary">
-              Un proceso claro, de izquierda a derecha, sin sorpresas.
-            </p>
-          </ScrollReveal>
-          <div className="mt-14">
-            <HomeProcess />
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-border-subtle bg-bg-secondary/20 px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-3xl font-bold sm:text-4xl">
-              Lo que dicen <span className="gradient-text">nuestros clientes</span>
-            </h2>
-          </ScrollReveal>
-          <div className="mt-14 grid gap-6 md:grid-cols-2">
-            {testimonials.map((t, i) => (
-              <ScrollReveal key={t.name} delay={0.1 * i}>
-                <blockquote className="glass flex h-full flex-col rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow-sm">
-                  <p className="text-lg leading-relaxed text-text-primary/95">
-                    &ldquo;{t.quote}&rdquo;
-                  </p>
-                  <footer className="mt-8 flex items-center gap-4">
-                    <div
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border-subtle bg-gradient-to-br from-violet-mid to-purple font-display text-sm font-bold text-white"
-                      aria-hidden
-                    >
-                      {t.initials}
-                    </div>
-                    <div>
-                      <cite className="not-italic font-semibold text-text-primary">{t.name}</cite>
-                      <p className="text-sm text-text-secondary">{t.role}</p>
-                    </div>
-                  </footer>
-                </blockquote>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="relative overflow-hidden px-4 py-24 sm:px-6 lg:px-8">
-        <div
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,rgba(123,47,247,0.35),transparent_65%)]"
-          aria-hidden
-        />
-        <div className="relative mx-auto max-w-4xl text-center">
-          <ScrollReveal>
-            <BrandMark size={84} float className="mx-auto mb-8" />
-            <h2 className="font-display text-3xl font-bold sm:text-4xl md:text-5xl">
-              ¿Listo para <span className="gradient-text">crecer</span>?
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg text-text-secondary">
-              Coordinemos una llamada breve y vemos cómo podemos ayudarte, sin vueltas.
-            </p>
-            <Link
-              href="/contacto"
-              className="glow-btn mt-10 inline-flex items-center justify-center rounded-full bg-white px-10 py-4 text-base font-semibold text-violet-dark transition-transform hover:scale-[1.03] focus-ring"
-            >
-              Hablemos de tu proyecto
+      {/* ===== Portada ===== */}
+      <section className="container-site grid items-center gap-12 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-24">
+        <div>
+          <p className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1 text-sm text-ink-2">
+            <span className="size-2 rounded-full bg-ok" /> Equipo de desarrollo y marketing en San Rafael, Mendoza
+          </p>
+          <h1 className="h-display mt-6 text-[44px] leading-[0.98] sm:text-[64px] lg:text-[72px]">
+            El sistema, la app y el marketing que tu negocio necesita.
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2 sm:text-xl">
+            Hacemos el software que usás todos los días (reparto, stock, cobranzas, turnos, reservas) y el marketing que te trae
+            clientes. A medida, con soporte y con gente que podés llamar.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link href="/agendar/" className="btn-brand">
+              <Calendar size={18} /> Agendá una reunión sin costo
             </Link>
-          </ScrollReveal>
+            <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+              <WhatsApp size={18} className="text-whatsapp" /> Escribinos por WhatsApp
+            </a>
+          </div>
+          <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6 border-t border-line pt-6">
+            {[
+              ["+35", "proyectos entregados"],
+              ["+30", "negocios e instituciones"],
+              ["24 h", "para responderte"],
+            ].map(([n, l]) => (
+              <div key={l}>
+                <dt className="font-display text-3xl font-semibold tracking-tight">{n}</dt>
+                <dd className="mt-1 text-sm leading-snug text-muted">{l}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="relative mx-auto w-full max-w-[560px] pb-10 lg:pb-0">
+          <Screen kind="dashboard" className="w-full" />
+          <Screen kind="delivery" className="absolute -bottom-6 -left-4 hidden scale-[0.82] sm:block lg:-left-12" />
         </div>
       </section>
+
+      {/* ===== Clientes ===== */}
+      <section className="border-y border-line bg-white/60">
+        <div className="container-site py-8">
+          <p className="text-center text-sm text-muted">Trabajamos con comercios, distribuidoras, instituciones y empresas como</p>
+          <ul className="mt-5 flex flex-wrap justify-center gap-x-8 gap-y-3">
+            {CLIENT_NAMES.map((n) => (
+              <li key={n} className="font-display text-[17px] font-semibold tracking-tight text-ink/70">
+                {n}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* ===== Problemas ===== */}
+      <section className="container-site py-20 sm:py-28">
+        <SectionTitle
+          eyebrow="Lo que resolvemos"
+          title="Si alguna de estas te suena, podemos ayudarte"
+          intro="No vendemos tecnología por la tecnología. Arrancamos por el problema del día a día y lo resolvemos con lo que haga falta."
+        />
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {PROBLEMS.map((p) => (
+            <Link key={p.pain} href={p.href} className="reveal group flex flex-col rounded-2xl border border-line bg-card p-6 transition-shadow hover:shadow-lift">
+              <p className="font-display text-xl font-semibold leading-snug tracking-tight text-ink">“{p.pain}”</p>
+              <p className="mt-4 text-[15px] leading-relaxed text-ink-2">{p.fix}</p>
+              <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-brand">
+                Ver cómo lo hicimos <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== Casos destacados ===== */}
+      <section className="bg-white/60 py-20 sm:py-28">
+        <div className="container-site">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <SectionTitle eyebrow="Trabajos" title="Sistemas que se usan todos los días" intro="Algunos de los proyectos que hicimos para negocios de Mendoza y Neuquén." />
+            <Link href="/trabajo/" className="link-arrow shrink-0">
+              Ver todos los trabajos <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="mt-12 grid gap-6 md:grid-cols-2">
+            {featured.map((p) => (
+              <ProjectCard key={p.id} project={p} large />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Servicios ===== */}
+      <section className="container-site py-20 sm:py-28">
+        <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <SectionTitle
+              eyebrow="Servicios"
+              title="Todo lo digital de tu negocio, con un solo equipo"
+              intro="Desarrollo y marketing trabajan juntos: la web que hacemos es la que después alimentan las campañas, y el sistema que usás es el que nos dice qué funciona."
+            />
+            <Link href="/servicios/" className="link-arrow mt-8">
+              Ver los servicios en detalle <ArrowRight size={16} />
+            </Link>
+          </div>
+          <ol className="divide-y divide-line border-y border-line">
+            {SERVICES.map((s, i) => (
+              <li key={s.id}>
+                <Link href={`/servicios/#${s.id}`} className="group grid grid-cols-[48px_1fr_auto] items-start gap-4 py-6">
+                  <span className="pt-1 font-display text-sm font-semibold text-muted">0{i + 1}</span>
+                  <span>
+                    <span className="block font-display text-2xl font-semibold tracking-tight text-ink group-hover:text-brand">{s.title}</span>
+                    <span className="mt-1.5 block text-[15px] leading-relaxed text-ink-2">{s.short}</span>
+                  </span>
+                  <ArrowRight size={20} className="mt-2 text-muted transition-transform group-hover:translate-x-1 group-hover:text-brand" />
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ===== Como trabajamos ===== */}
+      <section className="bg-night py-20 text-white sm:py-28">
+        <div className="container-site">
+          <p className="eyebrow text-[#B9A3F5]">Cómo trabajamos</p>
+          <h2 className="mt-3 max-w-2xl font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">
+            Sabés qué vas a recibir, cuánto cuesta y cuándo está
+          </h2>
+          <ol className="mt-14 grid gap-px overflow-hidden rounded-2xl bg-night-line sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((s) => (
+              <li key={s.n} className="bg-night-2 p-7">
+                <span className="font-display text-sm font-semibold text-[#B9A3F5]">{s.n}</span>
+                <p className="mt-6 font-display text-2xl font-semibold tracking-tight">{s.title}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-white/65">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-10 grid gap-6 text-[15px] text-white/75 sm:grid-cols-3">
+            <p><strong className="text-white">Soporte de verdad.</strong> Tickets con seguimiento y un equipo que conoce tu sistema.</p>
+            <p><strong className="text-white">Se conecta con lo que ya usás.</strong> Flexxus, GURU, Mercado Libre, Mercado Pago, WhatsApp, Excel.</p>
+            <p><strong className="text-white">Crece con vos.</strong> Arrancamos por lo que más duele y sumamos módulos cuando los necesitás.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Productos ===== */}
+      <section className="container-site py-20 sm:py-28">
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <SectionTitle eyebrow="Productos Novarix" title="Herramientas listas para usar" intro="Además de desarrollar a medida, tenemos productos propios que se implementan en días." />
+          <Link href="/productos/" className="link-arrow shrink-0">
+            Conocé los productos <ArrowRight size={16} />
+          </Link>
+        </div>
+        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+          {PRODUCTS.map((p) => (
+            <Link key={p.id} href={`/productos/#${p.id}`} className="flex flex-col rounded-2xl border border-line bg-card p-6 transition-shadow hover:shadow-lift">
+              <span
+                className={`self-start rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  p.status === "disponible" ? "bg-[#E7F5EC] text-ok" : "bg-[#FDF1E2] text-warn"
+                }`}
+              >
+                {p.status === "disponible" ? "Disponible" : "Próximamente"}
+              </span>
+              <p className="mt-5 font-display text-xl font-semibold tracking-tight">{p.name}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink-2">{p.tagline}</p>
+              <p className="mt-auto pt-5 text-sm text-muted">Para: {p.forWho}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ===== Testimonios ===== */}
+      <section className="border-y border-line bg-white/60 py-20 sm:py-28">
+        <div className="container-site">
+          <SectionTitle eyebrow="Clientes" title="Lo que dicen los que ya trabajan con nosotros" />
+          <div className="mt-12 grid gap-5 lg:grid-cols-3">
+            {TESTIMONIALS.map((t) => (
+              <figure key={t.name} className="flex flex-col rounded-2xl border border-line bg-card p-7">
+                <blockquote className="text-[17px] leading-relaxed text-ink">“{t.quote}”</blockquote>
+                <figcaption className="mt-auto pt-6">
+                  <p className="font-semibold text-ink">{t.name}</p>
+                  <p className="text-sm text-muted">{t.role}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== Preguntas ===== */}
+      <section className="container-site grid gap-12 py-20 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
+        <div>
+          <SectionTitle eyebrow="Preguntas frecuentes" title="Lo que todos preguntan antes de arrancar" />
+          <Bullets
+            className="mt-8"
+            items={["Presupuesto sin costo después de la primera reunión", "Trabajamos en todo el país, presencial en el sur de Mendoza", "Soporte y mejoras después de la entrega"]}
+          />
+        </div>
+        <Faq items={HOME_FAQ} />
+      </section>
+
+      <CtaBand />
     </>
   );
 }

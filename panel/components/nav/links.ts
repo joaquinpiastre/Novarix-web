@@ -20,6 +20,7 @@ import {
   Gauge,
   FolderOpen,
   Megaphone,
+  Inbox,
   type LucideIcon,
 } from "lucide-react";
 
@@ -46,6 +47,12 @@ export const NAV_LINKS: NavLink[] = [
     icon: Building2,
     permission: "clients.manage",
     extraCheck: (profile) => profile.role === "marketing",
+  },
+  {
+    href: "/consultas",
+    label: "Consultas web",
+    icon: Inbox,
+    permission: "clients.manage",
   },
   {
     href: "/marketing",

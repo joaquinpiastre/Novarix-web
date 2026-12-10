@@ -1,116 +1,105 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/Blocks";
 import { ContactForm } from "@/components/ContactForm";
-import { BrandMark } from "@/components/BrandLogo";
-import { ScrollReveal } from "@/components/ScrollReveal";
-import { ADDRESS, CONTACT_EMAIL, WHATSAPP_DISPLAY, WHATSAPP_URL } from "@/lib/constants";
+import { ArrowRight, Calendar, Mail, Pin, SOCIAL_ICONS, WhatsApp } from "@/components/Icons";
+import { ADDRESS, CONTACT_EMAIL, SOCIALS, WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contacto",
   description:
-    "Contactá a Novarix Digital Agency: primera consulta sin costo. Email, WhatsApp y formulario. Respuesta en menos de 24hs hábiles.",
-  openGraph: {
-    title: "Contacto | Novarix Digital Agency",
-    description: "Hablemos de lo que necesitás. Consulta inicial sin costo.",
-    url: "/contacto",
-  },
+    "Escribinos por WhatsApp, por mail o dejanos tu consulta. Novarix, Alsina 2095, San Rafael, Mendoza. Respondemos en menos de 24 horas hábiles.",
+  alternates: { canonical: "/contacto/" },
 };
 
 export default function ContactoPage() {
+  const channels = [
+    { icon: WhatsApp, label: "WhatsApp", value: WHATSAPP_DISPLAY, href: whatsappUrl(), external: true },
+    { icon: Mail, label: "Mail", value: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}`, external: false },
+    { icon: Pin, label: "Oficina", value: ADDRESS.full, href: ADDRESS.mapsUrl, external: true },
+  ];
   return (
-    <div className="min-h-screen">
-      <section className="relative overflow-hidden px-4 pb-12 pt-12 sm:px-6 lg:px-8 lg:pb-16 lg:pt-14">
-        <div className="pointer-events-none absolute inset-0 grid-bg opacity-25" aria-hidden />
-        <div className="pointer-events-none absolute left-1/2 top-0 h-72 w-72 -translate-x-1/2 rounded-full bg-purple/20 blur-[100px]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl">
-          <ScrollReveal>
-            <BrandMark size={56} className="mb-6" />
-            <h1 className="font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Hablemos de lo que <span className="gradient-text">necesitás</span>
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-text-secondary">
-              Completá el formulario o escribinos por el canal que te quede más cómodo.
-            </p>
-          </ScrollReveal>
-        </div>
-      </section>
+    <>
+      <PageHeader
+        eyebrow="Contacto"
+        title="Contanos qué necesitás"
+        intro="Dejanos tu consulta y te respondemos en menos de 24 horas hábiles. Si es más fácil, escribinos por WhatsApp o agendá directamente una reunión."
+      />
 
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-24 lg:grid-cols-3 lg:gap-10 lg:px-8">
-        <div className="lg:col-span-2">
+      <section className="container-site grid gap-8 pb-16 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div>
           <ContactForm />
         </div>
-        <aside className="space-y-6">
-          <ScrollReveal variant="slideLeft" delay={0.1}>
-            <div className="glass rounded-2xl p-6">
-              <h2 className="font-display text-lg font-semibold text-text-primary">
-                Datos de contacto
-              </h2>
-              <ul className="mt-5 space-y-4 text-text-secondary">
-                <li>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary/80">
-                    Email
+
+        <aside className="space-y-5">
+          <Link
+            href="/agendar/"
+            className="group block rounded-3xl bg-night p-6 text-white transition-colors hover:bg-night-2"
+          >
+            <Calendar size={26} className="text-white/80" />
+            <p className="mt-4 font-display text-xl font-semibold tracking-tight">¿Preferís hablarlo?</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-white/70">
+              Elegí un horario para una reunión de 30 minutos por videollamada o en la oficina.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold">
+              Agendar una reunión <ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
+
+          <ul className="card divide-y divide-line">
+            {channels.map(({ icon: Icon, label, value, href, external }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className="flex gap-3 p-5 transition-colors hover:bg-paper"
+                >
+                  <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                    <Icon size={20} />
                   </span>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="mt-1 inline-block text-text-primary transition-colors hover:text-purple-bright focus-ring rounded"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </li>
-                <li>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary/80">
-                    WhatsApp
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold uppercase tracking-wider text-muted">{label}</span>
+                    <span className="mt-0.5 block break-words font-medium text-ink">{value}</span>
                   </span>
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-block text-text-primary transition-colors hover:text-purple-bright focus-ring rounded"
-                  >
-                    {WHATSAPP_DISPLAY}
-                  </a>
-                </li>
-                <li>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary/80">
-                    Dirección
-                  </span>
-                  <p className="mt-1 text-text-primary">{ADDRESS}</p>
-                </li>
-                <li>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary/80">
-                    Horario
-                  </span>
-                  <p className="mt-1 text-text-primary">Lun–Vie 9 a 18hs (ARG)</p>
-                </li>
-                <li>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary/80">
-                    Tiempo de respuesta
-                  </span>
-                  <p className="mt-1 text-text-primary">Menos de 24hs hábiles</p>
-                </li>
-              </ul>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {SOCIALS.length > 0 && (
+            <div className="card p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Seguinos</p>
+              <div className="mt-3 flex gap-2">
+                {SOCIALS.map((s) => {
+                  const Icon = SOCIAL_ICONS[s.name];
+                  return (
+                    <a
+                      key={s.name}
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={s.name}
+                      className="inline-flex size-11 items-center justify-center rounded-xl border border-line text-ink transition-colors hover:border-brand hover:text-brand"
+                    >
+                      <Icon size={20} />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
-          </ScrollReveal>
-          <ScrollReveal variant="slideLeft" delay={0.18}>
-            <div className="rounded-2xl border border-purple-bright/30 bg-gradient-to-br from-violet-dark/50 to-purple/20 p-6 shadow-glow-sm">
-              <p className="font-display text-lg font-semibold text-text-primary">
-                Primera consulta sin costo
-              </p>
-              <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-                Te orientamos sobre el mejor camino para tu proyecto, sin compromiso.
-              </p>
-              <Link
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-4 inline-flex text-sm font-medium text-purple-bright hover:underline focus-ring rounded"
-              >
-                O por WhatsApp →
-              </Link>
-            </div>
-          </ScrollReveal>
+          )}
         </aside>
-      </div>
-    </div>
+      </section>
+
+      <section className="container-site pb-20">
+        <iframe
+          title="Mapa de la oficina de Novarix en San Rafael"
+          src={ADDRESS.embedUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer-when-downgrade"
+          className="h-[360px] w-full rounded-3xl border border-line"
+        />
+      </section>
+    </>
   );
 }

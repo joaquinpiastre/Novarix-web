@@ -1,151 +1,95 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BrandMark } from "@/components/BrandLogo";
-import { ScrollReveal } from "@/components/ScrollReveal";
+import { Bullets, CtaBand, PageHeader } from "@/components/Blocks";
+import { ArrowRight } from "@/components/Icons";
+import { Screen } from "@/components/Screens";
+import { projectById, type ScreenKind } from "@/lib/projects";
+import { SERVICES } from "@/lib/services";
 
 export const metadata: Metadata = {
-  title: "Servicios",
+  title: "Servicios: sistemas, apps, webs, marketing y automatización",
   description:
-    "Desarrollo web y software, marketing digital y Ads, consultoría IT y asistente de IA con CRM para WhatsApp. Servicios diseñados para escalar tu negocio.",
-  openGraph: {
-    title: "Servicios | Novarix Digital Agency",
-    description:
-      "Desarrollo, marketing, consultoría IT y asistente de IA con CRM para empresas que buscan escalar.",
-    url: "/servicios",
-  },
+    "Sistemas de gestión a medida, apps móviles, webs y tiendas online, marketing digital y atención por WhatsApp con IA. Qué incluye cada servicio y ejemplos reales.",
+  alternates: { canonical: "/servicios/" },
 };
 
-const blocks = [
-  {
-    title: "Desarrollo web y software a medida",
-    body:
-      "Construimos desde landing pages de alto impacto hasta plataformas complejas con arquitecturas modernas. Cada línea de código pensada para el negocio, no solo para la pantalla.",
-    items: [
-      "Sitios corporativos",
-      "Plataformas SaaS",
-      "E-commerce",
-      "APIs y microservicios",
-      "Sistemas de gestión: stock, pedidos, reparto y tracking",
-    ],
-    align: "left" as const,
-  },
-  {
-    title: "Marketing digital, SEO y Ads",
-    body:
-      "Diseñamos estrategias de visibilidad orgánica y campañas pagas que generan demanda predecible. Optimizamos cada peso del presupuesto para maximizar el retorno sobre la inversión.",
-    items: [
-      "SEO técnico y de contenido",
-      "Google Ads",
-      "Meta Ads",
-      "Email marketing",
-      "Analytics y reporting",
-    ],
-    align: "right" as const,
-  },
-  {
-    title: "Consultoría IT para empresas",
-    body:
-      "Acompañamos a empresas en su proceso de modernización tecnológica. Desde el diagnóstico hasta la implementación, con foco en eficiencia, seguridad y escalabilidad.",
-    items: [
-      "Auditoría tecnológica",
-      "Arquitectura de sistemas",
-      "Seguridad informática",
-      "Migración a la nube",
-      "Stack tecnológico",
-    ],
-    align: "left" as const,
-  },
-  {
-    title: "Asistente de IA y CRM",
-    body:
-      "Un asistente que responde tu WhatsApp automáticamente las 24 horas, toma pedidos, agenda turnos y deriva a tu equipo cuando hace falta, con un CRM que ordena todos tus clientes y conversaciones en un solo lugar.",
-    items: [
-      "Respuestas automáticas 24/7",
-      "Toma de pedidos y cotizaciones",
-      "Agenda de turnos y reservas",
-      "CRM con seguimiento de clientes",
-      "Campañas y reportes en tiempo real",
-    ],
-    align: "right" as const,
-  },
-];
+const SCREEN_FOR: Record<string, ScreenKind> = {
+  sistemas: "records",
+  apps: "delivery",
+  webs: "booking",
+  marketing: "dashboard",
+  automatizacion: "chat",
+};
 
 export default function ServiciosPage() {
   return (
-    <div className="min-h-screen">
-      <section className="relative overflow-hidden px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16">
-        <div className="pointer-events-none absolute inset-0 grid-bg opacity-30" aria-hidden />
-        <div className="pointer-events-none absolute right-0 top-20 h-72 w-72 rounded-full bg-purple/20 blur-[100px]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl">
-          <ScrollReveal>
-            <BrandMark size={56} className="mb-6" />
-            <p className="text-sm font-medium uppercase tracking-widest text-purple-bright">
-              Servicios
-            </p>
-            <h1 className="mt-4 max-w-4xl font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-              Servicios diseñados para{" "}
-              <span className="gradient-text">escalar</span>
-            </h1>
-          </ScrollReveal>
-        </div>
-      </section>
+    <>
+      <PageHeader
+        eyebrow="Servicios"
+        title="Un solo equipo para el software y el marketing de tu negocio"
+        intro="Elegí por dónde arrancar. Muchos clientes empiezan con una web o un sistema chico y después suman la app, las campañas o la automatización."
+      >
+        <nav aria-label="Servicios" className="mt-10 flex flex-wrap gap-2">
+          {SERVICES.map((s) => (
+            <a key={s.id} href={`#${s.id}`} className="rounded-full border border-line bg-white px-4 py-2 text-sm font-medium text-ink-2 hover:border-ink/40 hover:text-ink">
+              {s.title}
+            </a>
+          ))}
+        </nav>
+      </PageHeader>
 
-      <div className="mx-auto max-w-7xl space-y-24 px-4 pb-24 sm:px-6 lg:space-y-32 lg:px-8">
-        {blocks.map((b, i) => (
-          <ScrollReveal
-            key={b.title}
-            variant={b.align === "left" ? "slideRight" : "slideLeft"}
-            delay={0.05 * i}
-          >
-            <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-              <div className={b.align === "right" ? "lg:order-2" : ""}>
-                <h2 className="font-display text-2xl font-bold sm:text-3xl md:text-4xl">
-                  {b.title}
-                </h2>
-                <p className="mt-5 text-lg leading-relaxed text-text-secondary">{b.body}</p>
-              </div>
-              <div className={b.align === "right" ? "lg:order-1" : ""}>
-                <div className="glass rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow-sm">
-                  <p className="text-sm font-semibold uppercase tracking-wider text-purple-bright">
-                    Incluye
-                  </p>
-                  <ul className="mt-5 space-y-3">
-                    {b.items.map((item) => (
-                      <li
-                        key={item}
-                        className="flex items-center gap-3 text-text-primary/95"
-                      >
-                        <span
-                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-r from-purple-bright to-accent-magenta"
-                          aria-hidden
-                        />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
+      <div className="container-site space-y-6 pb-8">
+        {SERVICES.map((s, i) => (
+          <section key={s.id} id={s.id} className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-card">
+            <div className="grid lg:grid-cols-[1.15fr_1fr]">
+              <div className="p-7 sm:p-10">
+                <p className="font-display text-sm font-semibold text-muted">0{i + 1}</p>
+                <h2 className="h-display mt-3 text-[30px] leading-[1.05] sm:text-[40px]">{s.title}</h2>
+                <p className="mt-5 text-[17px] leading-relaxed text-ink-2">{s.pitch}</p>
+
+                <div className="mt-8 grid gap-8 sm:grid-cols-2">
+                  <div>
+                    <p className="text-sm font-semibold text-ink">Es para vos si…</p>
+                    <ul className="mt-3 space-y-2 text-[15px] leading-snug text-ink-2">
+                      {s.forWho.map((f) => (
+                        <li key={f} className="border-l-2 border-brand/40 pl-3">
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">Qué incluye</p>
+                    <Bullets items={s.includes} className="mt-3" />
+                  </div>
                 </div>
+
+                {s.examples.length > 0 && (
+                  <div className="mt-8 border-t border-line pt-6">
+                    <p className="text-sm font-semibold text-ink">Mirá cómo lo hicimos</p>
+                    <ul className="mt-3 flex flex-col gap-2">
+                      {s.examples
+                        .filter((e) => projectById(e.projectId))
+                        .map((e) => (
+                          <li key={e.label}>
+                            <Link href={`/trabajo/${e.projectId}/`} className="link-arrow text-[15px]">
+                              {e.label} <ArrowRight size={15} />
+                            </Link>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              <div className="flex items-center justify-center bg-[#EFECE5] px-6 py-12">
+                <Screen kind={SCREEN_FOR[s.id] ?? "dashboard"} className="w-full max-w-[440px] [&>div]:mx-auto" />
               </div>
             </div>
-          </ScrollReveal>
+          </section>
         ))}
       </div>
 
-      <section className="border-t border-border-subtle px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-3xl text-center">
-          <ScrollReveal>
-            <p className="text-xl text-text-secondary sm:text-2xl">
-              ¿No sabés cuál necesitás?{" "}
-              <span className="text-text-primary">Te orientamos sin costo.</span>
-            </p>
-            <Link
-              href="/contacto"
-              className="glow-btn mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-violet-mid to-purple px-8 py-4 text-base font-semibold text-white transition-transform hover:scale-[1.03] focus-ring"
-            >
-              Escribinos
-            </Link>
-          </ScrollReveal>
-        </div>
-      </section>
-    </div>
+      <CtaBand title="¿No sabés por dónde arrancar?" text="Contanos cómo trabajás hoy y te recomendamos qué hacer primero para que se note rápido. La primera reunión no tiene costo." />
+    </>
   );
 }

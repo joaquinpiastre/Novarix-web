@@ -1,294 +1,148 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { CONTACT_ENDPOINT, whatsappUrl } from "@/lib/site";
+import { SERVICES } from "@/lib/services";
+import { Check, WhatsApp } from "./Icons";
 
-type FormState = {
-  name: string;
-  email: string;
-  company: string;
-  service: string;
-  budget: string;
-  message: string;
-};
+type Values = { name: string; email: string; phone: string; company: string; service: string; budget: string; message: string; website: string };
+const EMPTY: Values = { name: "", email: "", phone: "", company: "", service: "", budget: "", message: "", website: "" };
 
-type FieldErrors = Partial<Record<keyof FormState, string>>;
+const BUDGETS = ["Todavía no lo sé", "Quiero arrancar con algo chico", "Tengo un presupuesto definido", "Es un proyecto grande"];
 
-const initial: FormState = {
-  name: "",
-  email: "",
-  company: "",
-  service: "",
-  budget: "",
-  message: "",
-};
-
-function validate(values: FormState): FieldErrors {
-  const e: FieldErrors = {};
-  if (!values.name.trim()) e.name = "Ingresá tu nombre completo.";
-  if (!values.email.trim()) {
-    e.email = "El email es obligatorio.";
-  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-    e.email = "Ingresá un email válido.";
-  }
-  if (!values.service) e.service = "Elegí un servicio de interés.";
-  if (!values.budget) e.budget = "Indicá un rango de presupuesto.";
-  if (!values.message.trim()) e.message = "Contanos en pocas líneas qué necesitás.";
+function validate(v: Values): Partial<Record<keyof Values, string>> {
+  const e: Partial<Record<keyof Values, string>> = {};
+  if (v.name.trim().length < 2) e.name = "Decinos tu nombre.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email.trim())) e.email = "Revisá el correo.";
+  if (v.message.trim().length < 5) e.message = "Contanos en pocas líneas qué necesitás.";
   return e;
 }
 
+const field =
+  "mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/10 font-normal";
+
 export function ContactForm() {
-  const [values, setValues] = useState<FormState>(initial);
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [touched, setTouched] = useState<Partial<Record<keyof FormState, boolean>>>({});
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [v, setV] = useState<Values>(EMPTY);
+  const [errors, setErrors] = useState<Partial<Record<keyof Values, string>>>({});
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [failMsg, setFailMsg] = useState("");
 
-  const runValidate = (next: FormState) => {
-    setErrors(validate(next));
+  const set = (k: keyof Values) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    setV((prev) => ({ ...prev, [k]: e.target.value }));
+    if (errors[k]) setErrors((prev) => ({ ...prev, [k]: undefined }));
   };
 
-  const handleChange = (
-    field: keyof FormState,
-    value: string
-  ) => {
-    const next = { ...values, [field]: value };
-    setValues(next);
-    if (touched[field]) runValidate(next);
-  };
-
-  const handleBlur = (field: keyof FormState) => {
-    setTouched((t) => ({ ...t, [field]: true }));
-    runValidate({ ...values, [field]: values[field] });
-  };
-
-  const handleSubmit = async (ev: React.FormEvent) => {
+  async function submit(ev: React.FormEvent) {
     ev.preventDefault();
-    const allTouched: Partial<Record<keyof FormState, boolean>> = {
-      name: true,
-      email: true,
-      company: true,
-      service: true,
-      budget: true,
-      message: true,
-    };
-    setTouched(allTouched);
-    const e = validate(values);
+    const e = validate(v);
     setErrors(e);
-    if (Object.keys(e).length > 0) return;
+    if (Object.keys(e).length) return;
+    setState("sending");
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...v, page: typeof window !== "undefined" ? window.location.pathname : "" }),
+      });
+      const json = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) throw new Error(json.error ?? "No se pudo enviar.");
+      setState("sent");
+      setV(EMPTY);
+    } catch (err) {
+      setFailMsg(err instanceof Error ? err.message : "No se pudo enviar.");
+      setState("failed");
+    }
+  }
 
-    setLoading(true);
-    await new Promise((r) => setTimeout(r, 1400));
-    setLoading(false);
-    setSuccess(true);
-    setValues(initial);
-    setTouched({});
-    setErrors({});
-  };
+  if (state === "sent") {
+    return (
+      <div className="flex flex-col items-start rounded-3xl border border-line bg-card p-8">
+        <span className="flex size-12 items-center justify-center rounded-full bg-[#E7F5EC] text-ok">
+          <Check size={24} />
+        </span>
+        <h3 className="mt-5 font-display text-2xl font-semibold tracking-tight">¡Recibimos tu mensaje!</h3>
+        <p className="mt-2 text-[16px] leading-relaxed text-ink-2">Te respondemos en menos de 24 horas hábiles. Si es urgente, escribinos por WhatsApp.</p>
+        <button type="button" onClick={() => setState("idle")} className="btn-ghost mt-6">
+          Enviar otro mensaje
+        </button>
+      </div>
+    );
+  }
 
-  const inputClass =
-    "mt-1.5 w-full rounded-xl border bg-bg-secondary/60 px-4 py-3 text-text-primary placeholder:text-text-secondary/50 outline-none transition-colors focus:border-purple-bright/60 focus:ring-2 focus:ring-[rgba(123,47,247,0.45)]";
+  const fallbackText = `Hola Novarix, soy ${v.name || "..."}. ${v.message}`.trim();
 
   return (
-    <div className="glass rounded-2xl p-6 sm:p-8">
-      <AnimatePresence mode="wait">
-        {success ? (
-          <motion.div
-            key="ok"
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            className="flex flex-col items-center justify-center py-12 text-center"
-          >
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-purple/20 text-3xl text-purple-bright">
-              ✓
-            </div>
-            <h3 className="mt-6 font-display text-2xl font-semibold text-text-primary">
-              ¡Mensaje enviado!
-            </h3>
-            <p className="mt-2 max-w-sm text-text-secondary">
-              Te vamos a responder en menos de 24 horas hábiles. Revisá tu bandeja
-              (y el spam, por las dudas).
-            </p>
-            <button
-              type="button"
-              onClick={() => setSuccess(false)}
-              className="mt-8 rounded-full border border-border-subtle px-6 py-2.5 text-sm font-medium text-text-primary transition-colors hover:border-purple-bright/50 focus-ring"
-            >
-              Enviar otro mensaje
-            </button>
-          </motion.div>
-        ) : (
-          <motion.form
-            key="form"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onSubmit={handleSubmit}
-            className="space-y-5"
-            noValidate
-          >
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <label htmlFor="name" className="text-sm font-medium text-text-secondary">
-                  Nombre completo <span className="text-purple-bright">*</span>
-                </label>
-                <input
-                  id="name"
-                  name="name"
-                  autoComplete="name"
-                  value={values.name}
-                  onChange={(e) => handleChange("name", e.target.value)}
-                  onBlur={() => handleBlur("name")}
-                  className={`${inputClass} ${
-                    errors.name && touched.name
-                      ? "border-[var(--error-soft)]/60 bg-[var(--error-bg)]"
-                      : "border-border-subtle"
-                  }`}
-                  placeholder="Tu nombre"
-                />
-                {errors.name && touched.name && (
-                  <p className="mt-1.5 text-sm text-[var(--error-soft)]">{errors.name}</p>
-                )}
-              </div>
-              <div>
-                <label htmlFor="email" className="text-sm font-medium text-text-secondary">
-                  Email <span className="text-purple-bright">*</span>
-                </label>
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={values.email}
-                  onChange={(e) => handleChange("email", e.target.value)}
-                  onBlur={() => handleBlur("email")}
-                  className={`${inputClass} ${
-                    errors.email && touched.email
-                      ? "border-[var(--error-soft)]/60 bg-[var(--error-bg)]"
-                      : "border-border-subtle"
-                  }`}
-                  placeholder="vos@empresa.com"
-                />
-                {errors.email && touched.email && (
-                  <p className="mt-1.5 text-sm text-[var(--error-soft)]">{errors.email}</p>
-                )}
-              </div>
-              <div>
-                <label htmlFor="company" className="text-sm font-medium text-text-secondary">
-                  Empresa <span className="text-text-secondary/60">(opcional)</span>
-                </label>
-                <input
-                  id="company"
-                  name="company"
-                  value={values.company}
-                  onChange={(e) => handleChange("company", e.target.value)}
-                  className={`${inputClass} border-border-subtle`}
-                  placeholder="Nombre de tu empresa"
-                />
-              </div>
-            </div>
+    <form onSubmit={submit} noValidate className="rounded-3xl border border-line bg-card p-6 sm:p-8">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <label className="block text-sm font-semibold text-ink">
+          Nombre y apellido *
+          <input className={field} value={v.name} onChange={set("name")} autoComplete="name" aria-invalid={!!errors.name} />
+          {errors.name && <span className="mt-1 block text-sm font-normal text-[#B42318]">{errors.name}</span>}
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          Correo *
+          <input className={field} type="email" value={v.email} onChange={set("email")} autoComplete="email" aria-invalid={!!errors.email} />
+          {errors.email && <span className="mt-1 block text-sm font-normal text-[#B42318]">{errors.email}</span>}
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          WhatsApp
+          <input className={field} type="tel" value={v.phone} onChange={set("phone")} autoComplete="tel" placeholder="Para responderte más rápido" />
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          Empresa o negocio
+          <input className={field} value={v.company} onChange={set("company")} autoComplete="organization" />
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          ¿Qué te interesa?
+          <select className={field} value={v.service} onChange={set("service")}>
+            <option value="">Elegí una opción</option>
+            {SERVICES.map((s) => (
+              <option key={s.id} value={s.title}>
+                {s.title}
+              </option>
+            ))}
+            <option value="Otro">Otra cosa</option>
+          </select>
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          ¿Cómo venís con el presupuesto?
+          <select className={field} value={v.budget} onChange={set("budget")}>
+            <option value="">Elegí una opción</option>
+            {BUDGETS.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm font-semibold text-ink sm:col-span-2">
+          ¿Qué necesitás? *
+          <textarea
+            className={`${field} min-h-[140px] resize-y`}
+            value={v.message}
+            onChange={set("message")}
+            placeholder="Ej.: tengo una distribuidora con 4 repartidores y quiero saber qué entregó cada uno y cuánto cobró."
+            aria-invalid={!!errors.message}
+          />
+          {errors.message && <span className="mt-1 block text-sm font-normal text-[#B42318]">{errors.message}</span>}
+        </label>
+        {/* Trampa para bots: oculto para las personas. */}
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" value={v.website} onChange={set("website")} className="hidden" aria-hidden />
+      </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="service" className="text-sm font-medium text-text-secondary">
-                  Servicio de interés <span className="text-purple-bright">*</span>
-                </label>
-                <select
-                  id="service"
-                  name="service"
-                  value={values.service}
-                  onChange={(e) => handleChange("service", e.target.value)}
-                  onBlur={() => handleBlur("service")}
-                  className={`${inputClass} ${
-                    errors.service && touched.service
-                      ? "border-[var(--error-soft)]/60 bg-[var(--error-bg)]"
-                      : "border-border-subtle"
-                  }`}
-                >
-                  <option value="">Seleccioná una opción</option>
-                  <option value="dev">Desarrollo web / software</option>
-                  <option value="marketing">Marketing digital</option>
-                  <option value="consultoria">Consultoría IT</option>
-                  <option value="ia">Automatización con IA</option>
-                  <option value="orientacion">No sé, necesito orientación</option>
-                </select>
-                {errors.service && touched.service && (
-                  <p className="mt-1.5 text-sm text-[var(--error-soft)]">{errors.service}</p>
-                )}
-              </div>
-              <div>
-                <label htmlFor="budget" className="text-sm font-medium text-text-secondary">
-                  Presupuesto estimado <span className="text-purple-bright">*</span>
-                </label>
-                <select
-                  id="budget"
-                  name="budget"
-                  value={values.budget}
-                  onChange={(e) => handleChange("budget", e.target.value)}
-                  onBlur={() => handleBlur("budget")}
-                  className={`${inputClass} ${
-                    errors.budget && touched.budget
-                      ? "border-[var(--error-soft)]/60 bg-[var(--error-bg)]"
-                      : "border-border-subtle"
-                  }`}
-                >
-                  <option value="">Seleccioná un rango</option>
-                  <option value="lt500">Menos de $500 USD</option>
-                  <option value="500-2000">$500 - $2000 USD</option>
-                  <option value="2000-5000">$2000 - $5000 USD</option>
-                  <option value="gt5000">+$5000 USD</option>
-                  <option value="tbd">Por definir</option>
-                </select>
-                {errors.budget && touched.budget && (
-                  <p className="mt-1.5 text-sm text-[var(--error-soft)]">{errors.budget}</p>
-                )}
-              </div>
-            </div>
+      {state === "failed" && (
+        <div className="mt-5 rounded-xl border border-[#F5C2C0] bg-[#FDF2F2] p-4 text-[15px] text-ink">
+          <p>{failMsg} Podés mandarnos lo mismo por WhatsApp:</p>
+          <a href={whatsappUrl(fallbackText)} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-2 font-semibold text-ok">
+            <WhatsApp size={18} /> Enviar por WhatsApp
+          </a>
+        </div>
+      )}
 
-            <div>
-              <label htmlFor="message" className="text-sm font-medium text-text-secondary">
-                Mensaje / descripción del proyecto{" "}
-                <span className="text-purple-bright">*</span>
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={5}
-                value={values.message}
-                onChange={(e) => handleChange("message", e.target.value)}
-                onBlur={() => handleBlur("message")}
-                className={`${inputClass} resize-y min-h-[120px] ${
-                  errors.message && touched.message
-                    ? "border-[var(--error-soft)]/60 bg-[var(--error-bg)]"
-                    : "border-border-subtle"
-                }`}
-                placeholder="Contanos objetivos, plazos y lo que ya probaste."
-              />
-              {errors.message && touched.message && (
-                <p className="mt-1.5 text-sm text-[var(--error-soft)]">{errors.message}</p>
-              )}
-            </div>
-
-            <motion.button
-              type="submit"
-              disabled={loading}
-              whileHover={{ scale: loading ? 1 : 1.02 }}
-              whileTap={{ scale: loading ? 1 : 0.98 }}
-              className="glow-btn flex w-full items-center justify-center rounded-full bg-gradient-to-r from-violet-mid to-purple px-8 py-4 text-base font-semibold text-white disabled:cursor-not-allowed disabled:opacity-70 focus-ring"
-            >
-              {loading ? (
-                <span className="flex items-center gap-2">
-                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                  Enviando…
-                </span>
-              ) : (
-                "Enviar mensaje"
-              )}
-            </motion.button>
-          </motion.form>
-        )}
-      </AnimatePresence>
-    </div>
+      <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-muted">Te respondemos en menos de 24 horas hábiles.</p>
+        <button type="submit" disabled={state === "sending"} className="btn-brand disabled:opacity-60">
+          {state === "sending" ? "Enviando…" : "Enviar mensaje"}
+        </button>
+      </div>
+    </form>
   );
 }

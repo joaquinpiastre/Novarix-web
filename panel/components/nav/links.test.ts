@@ -25,6 +25,7 @@ describe("navLinksFor", () => {
     expect(hrefs(profile("admin"))).toEqual([
       "/dashboard",
       "/clients",
+      "/consultas",
       "/marketing",
       "/marketing/campanas",
       "/calendar",
@@ -75,6 +76,7 @@ describe("navLinksFor", () => {
     expect(hrefs(profile("marketing_admin"))).toEqual([
       "/dashboard",
       "/clients",
+      "/consultas",
       "/marketing",
       "/marketing/campanas",
       "/calendar",

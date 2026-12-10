@@ -1,137 +1,146 @@
 import type { Metadata } from "next";
-import { BrandMark, BrandLockup } from "@/components/BrandLogo";
-import { ScrollReveal } from "@/components/ScrollReveal";
+import Link from "next/link";
+import { CtaBand, PageHeader, SectionTitle } from "@/components/Blocks";
+import { ArrowRight, Pin } from "@/components/Icons";
+import { PROJECTS } from "@/lib/projects";
+import { ADDRESS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Nosotros",
   description:
-    "Historia, valores y forma de trabajo de Novarix Digital Agency. Equipo argentino enfocado en resultados reales para PyMEs y empresas en crecimiento.",
-  openGraph: {
-    title: "Nosotros | Novarix Digital Agency",
-    description:
-      "Un socio tecnológico real: claridad, compromiso y evolución continua.",
-    url: "/nosotros",
-  },
+    "Novarix es una agencia de San Rafael, Mendoza, que hace sistemas a medida, apps, páginas web y marketing para empresas y PyMEs. Quiénes somos y cómo trabajamos.",
+  alternates: { canonical: "/nosotros/" },
 };
 
-const values = [
+const WAYS = [
   {
-    title: "Claridad",
-    body: "Hablamos en el idioma del negocio, no del código.",
+    title: "Primero entendemos el negocio",
+    text: "Antes de hablar de tecnología, vemos cómo trabajás hoy: qué se hace a mano, dónde se pierde tiempo y qué querés que pase. Recién ahí proponemos.",
   },
   {
-    title: "Compromiso",
-    body: "El proyecto del cliente es nuestro proyecto.",
+    title: "Precio y plazo cerrados",
+    text: "Te pasamos una propuesta por escrito con lo que incluye, cuánto cuesta y cuándo está. Si algo cambia en el camino, lo hablamos antes de hacerlo.",
   },
   {
-    title: "Evolución",
-    body: "Aprendemos, iteramos y mejoramos constantemente.",
+    title: "Entregas cortas",
+    text: "Cada dos o tres semanas ves algo funcionando y nos decís qué ajustar. Nada de desaparecer tres meses y volver con algo que no era.",
+  },
+  {
+    title: "Seguimos después de entregar",
+    text: "Capacitamos a tu equipo, quedamos en contacto directo por WhatsApp y damos soporte y mejoras mensuales. El sistema sigue creciendo con vos.",
   },
 ];
 
-const audience = [
-  {
-    title: "PyMEs locales",
-    body: "Negocios que necesitan presencia digital, sistemas simples y marketing que se entienda en el día a día.",
-  },
-  {
-    title: "Empresas en crecimiento",
-    body: "Equipos que escalan y requieren arquitectura, procesos y campañas alineados con nuevos objetivos.",
-  },
-  {
-    title: "Profesionales independientes",
-    body: "Expertos que quieren un canal propio de captación sin depender solo de terceros.",
-  },
+const VALUES = [
+  { title: "Hablamos claro", text: "Sin palabras raras. Si algo no conviene hacerlo, te lo decimos." },
+  { title: "Somos dueños del resultado", text: "No entregamos un sistema y nos vamos: nos importa que lo usen y que sirva." },
+  { title: "Cerca", text: "Estamos en San Rafael. Nos podés venir a ver, y también trabajamos con todo el país." },
 ];
 
 export default function NosotrosPage() {
+  const systems = PROJECTS.filter((p) => p.categories.some((c) => c === "software" || c === "app")).length;
   return (
-    <div className="min-h-screen">
-      <section className="relative overflow-hidden px-4 pb-16 pt-12 sm:px-6 lg:px-8 lg:pb-24 lg:pt-16">
-        <div className="pointer-events-none absolute inset-0 grid-bg opacity-25" aria-hidden />
-        <div className="pointer-events-none absolute left-1/4 top-32 h-64 w-64 rounded-full bg-violet-mid/25 blur-[90px]" aria-hidden />
-        <div className="relative mx-auto max-w-7xl">
-          <ScrollReveal>
-            <BrandMark size={56} className="mb-6" />
-            <h1 className="max-w-4xl font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              Construimos el futuro digital de las{" "}
-              <span className="gradient-text">empresas argentinas</span>
-            </h1>
-          </ScrollReveal>
-        </div>
-      </section>
+    <>
+      <PageHeader
+        eyebrow="Nosotros"
+        title="Un equipo de San Rafael que hace tecnología para empresas reales"
+        intro="Novarix nació para que las empresas y PyMEs de la región tengan sistemas, apps y marketing del nivel de una empresa grande, con alguien cerca que los entienda y les responda."
+      />
 
-      <section className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <BrandLockup size={140} className="mb-14" />
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Nuestra historia</h2>
-          <p className="mt-6 text-lg leading-relaxed text-text-secondary">
-            Novarix nació de una convicción simple: las empresas merecen un socio tecnológico
-            real, no un proveedor más. Empezamos trabajando con PyMEs y profesionales
-            independientes que necesitaban tecnología de nivel enterprise sin los costos ni la
-            complejidad de una consultora grande. Hoy seguimos siendo eso: un equipo chico con
-            capacidad grande, comprometido con los resultados de cada cliente. Nuestro recorrido
-            incluye comercio (por ejemplo Ceramicasa en San Rafael), instituciones de salud,
-            servicios locales y plataformas de gestión y pagos, siempre combinando desarrollo,
-            marketing y operación cuando hace falta.
+      <section className="container-site grid gap-10 pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <div className="space-y-5 text-lg leading-relaxed text-ink-2">
+          <p>
+            Empezamos haciendo páginas web y campañas para comercios de San Rafael. Muy rápido nos dimos cuenta de que el
+            problema de fondo casi nunca era la página: era que los pedidos llegaban por cinco lados, el stock se llevaba en
+            una planilla y nadie sabía bien cuánto se había vendido.
           </p>
-        </ScrollReveal>
+          <p>
+            Por eso hoy hacemos sobre todo <strong className="text-ink">sistemas a medida</strong>: el sistema de gestión de
+            una cadena de pinturerías, la app de socios de un hospital, la plataforma de una distribuidora, el sistema de
+            un club. Y los combinamos con la web y el marketing para que, además de ordenarse, el negocio venda más.
+          </p>
+          <p>
+            Trabajamos con comercios, salud, educación, industria, gastronomía, clubes e instituciones. Cada proyecto lo
+            llevamos de punta a punta: diseño, desarrollo, puesta en marcha, capacitación y soporte.
+          </p>
+        </div>
+        <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-3xl border border-line bg-line">
+          {[
+            { v: "+35", l: "proyectos entregados" },
+            { v: `${systems}`, l: "sistemas y apps a medida en uso" },
+            { v: "+30", l: "empresas e instituciones que confían en nosotros" },
+            { v: "6", l: "rubros: salud, comercio, industria, educación, clubes y gastronomía" },
+          ].map((s) => (
+            <div key={s.l} className="bg-card p-6">
+              <dt className="font-display text-4xl font-semibold tracking-tight text-ink">{s.v}</dt>
+              <dd className="mt-2 text-sm leading-snug text-muted">{s.l}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      <section className="border-y border-border-subtle bg-bg-secondary/25 px-4 py-20 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">Valores</h2>
-          </ScrollReveal>
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {values.map((v, i) => (
-              <ScrollReveal key={v.title} delay={i * 0.1}>
-                <div className="glass h-full rounded-2xl p-8 transition-all duration-300 hover:-translate-y-1 hover:shadow-glow-sm">
-                  <h3 className="font-display text-xl font-semibold text-purple-bright">
-                    {v.title}
-                  </h3>
-                  <p className="mt-4 text-text-secondary leading-relaxed">{v.body}</p>
-                </div>
-              </ScrollReveal>
+      <section className="bg-night py-20 text-white">
+        <div className="container-site">
+          <p className="eyebrow !text-white/60">Cómo trabajamos</p>
+          <h2 className="mt-3 max-w-2xl font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">
+            Lo que podés esperar de nosotros
+          </h2>
+          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-night-line bg-night-line sm:grid-cols-2">
+            {WAYS.map((w, i) => (
+              <div key={w.title} className="bg-night p-7 sm:p-9">
+                <span className="font-display text-sm font-semibold text-white/40">0{i + 1}</span>
+                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight">{w.title}</h3>
+                <p className="mt-3 leading-relaxed text-white/70">{w.text}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
-        <ScrollReveal>
-          <h2 className="font-display text-2xl font-bold sm:text-3xl">Nuestra forma de trabajar</h2>
-          <p className="mt-6 text-lg leading-relaxed text-text-secondary">
-            Trabajamos de forma ágil, con ciclos cortos de entrega y comunicación constante. No
-            prometemos lo que no podemos cumplir y preferimos sorprender con resultados antes que
-            impresionar con presentaciones. Cada proyecto arranca con un diagnóstico honesto de la
-            situación actual y termina cuando el cliente está realmente satisfecho con el
-            resultado.
-          </p>
-        </ScrollReveal>
-      </section>
-
-      <section className="px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-7xl">
-          <ScrollReveal>
-            <h2 className="font-display text-2xl font-bold sm:text-3xl">
-              Con quiénes trabajamos
-            </h2>
-          </ScrollReveal>
-          <div className="mt-12 grid gap-8 md:grid-cols-3">
-            {audience.map((a, i) => (
-              <ScrollReveal key={a.title} delay={i * 0.1}>
-                <div className="rounded-2xl border border-border-subtle bg-bg-primary/50 p-8 transition-all duration-300 hover:border-purple-bright/35 hover:shadow-glow-sm">
-                  <h3 className="font-display text-lg font-semibold text-text-primary">
-                    {a.title}
-                  </h3>
-                  <p className="mt-4 text-sm leading-relaxed text-text-secondary">{a.body}</p>
-                </div>
-              </ScrollReveal>
-            ))}
-          </div>
+      <section className="container-site py-20">
+        <SectionTitle eyebrow="En qué creemos" title="Tres cosas que no negociamos" />
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {VALUES.map((v) => (
+            <div key={v.title} className="card p-7">
+              <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{v.title}</h3>
+              <p className="mt-2 leading-relaxed text-ink-2">{v.text}</p>
+            </div>
+          ))}
         </div>
       </section>
-    </div>
+
+      <section className="container-site pb-6">
+        <div className="grid items-center gap-8 rounded-3xl border border-line bg-card p-6 sm:p-10 lg:grid-cols-2">
+          <div>
+            <p className="eyebrow">Dónde estamos</p>
+            <h2 className="h-display mt-3 text-[30px] leading-tight sm:text-[38px]">Vení a tomar un café a la oficina</h2>
+            <p className="mt-4 flex items-start gap-2 text-lg text-ink-2">
+              <Pin size={20} className="mt-1 shrink-0 text-brand" /> {ADDRESS.full}
+            </p>
+            <p className="mt-3 leading-relaxed text-ink-2">
+              Trabajamos con empresas de San Rafael y de toda Mendoza, y a distancia con clientes de otras provincias, como
+              Neuquén.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link href="/agendar/" className="btn-primary">
+                Agendar una reunión <ArrowRight size={18} />
+              </Link>
+              <a href={ADDRESS.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                Cómo llegar
+              </a>
+            </div>
+          </div>
+          <iframe
+            title="Mapa de la oficina de Novarix"
+            src={ADDRESS.embedUrl}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-[300px] w-full rounded-2xl border border-line"
+          />
+        </div>
+      </section>
+
+      <CtaBand />
+    </>
   );
 }

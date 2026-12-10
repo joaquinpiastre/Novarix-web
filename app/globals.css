@@ -2,107 +2,75 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-primary: #0a0118;
-  --bg-secondary: #12022a;
-  --violet-dark: #2d0a5e;
-  --violet-mid: #4a1a9e;
-  --purple-main: #7b2ff7;
-  --purple-bright: #a855f7;
-  --accent-magenta: #c026d3;
-  --text-primary: #ffffff;
-  --text-secondary: #a78bca;
-  --border-subtle: rgba(168, 85, 247, 0.2);
-  --error-soft: #f87171;
-  --error-bg: rgba(248, 113, 113, 0.12);
-}
-
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
 }
 
 body {
-  @apply bg-bg-primary text-text-primary antialiased;
-  background-color: var(--bg-primary);
-}
-
-@layer utilities {
-  .glass {
-    background: rgba(18, 2, 42, 0.55);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid var(--border-subtle);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-  }
-
-  .gradient-text {
-    background: linear-gradient(
-      90deg,
-      var(--purple-bright) 0%,
-      var(--accent-magenta) 50%,
-      var(--purple-main) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-  }
-
-  .glow-btn {
-    box-shadow: 0 0 20px rgba(123, 47, 247, 0.45),
-      0 0 48px rgba(168, 85, 247, 0.2);
-    transition: box-shadow 0.25s ease, transform 0.25s ease;
-  }
-
-  .glow-btn:hover {
-    box-shadow: 0 0 28px rgba(123, 47, 247, 0.65),
-      0 0 64px rgba(168, 85, 247, 0.35);
-  }
-
-  .grid-bg {
-    background-image: radial-gradient(
-      circle at center,
-      rgba(168, 85, 247, 0.14) 1px,
-      transparent 1px
-    );
-    background-size: 32px 32px;
-  }
-
-  .focus-ring:focus-visible {
-    outline: 2px solid rgba(123, 47, 247, 0.85);
-    outline-offset: 2px;
-  }
-
-  .focus-ring {
-    outline: none;
-  }
-}
-
-/* Scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--purple-main) var(--bg-secondary);
-}
-
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-*::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-}
-
-*::-webkit-scrollbar-thumb {
-  background: linear-gradient(
-    180deg,
-    var(--purple-main),
-    var(--purple-bright)
-  );
-  border-radius: 999px;
+  @apply bg-paper font-sans text-ink antialiased;
 }
 
 ::selection {
-  background: rgba(123, 47, 247, 0.45);
-  color: var(--text-primary);
+  background: #ddd0fa;
+}
+
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand;
+  }
+  .h-display {
+    @apply font-display font-semibold tracking-[-0.03em] text-ink;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  .btn-primary {
+    @apply btn bg-ink text-white hover:bg-brand;
+  }
+  .btn-brand {
+    @apply btn bg-brand text-white hover:bg-brand-dark;
+  }
+  .btn-ghost {
+    @apply btn border border-ink/15 bg-white/60 text-ink hover:border-ink/40;
+  }
+  .btn-light {
+    @apply btn bg-white text-ink hover:bg-brand-soft;
+  }
+  .card {
+    @apply rounded-2xl border border-line bg-card shadow-card;
+  }
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-ink/20 underline-offset-4 transition-colors hover:decoration-brand;
+  }
+}
+
+/* Aparicion suave al entrar en pantalla, solo si el navegador lo soporta. El
+   contenido es visible siempre (sin JavaScript y para buscadores). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
 }
