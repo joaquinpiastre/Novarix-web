@@ -20,7 +20,7 @@ Ningún archivo fue modificado. Todo lo listado abajo está confirmado leyendo e
 - [ ] `components/Footer.tsx:14` — `https://linkedin.com/company/novarix` **no es la página de Novarix**: resuelve a "Meridien Equities", una iniciativa estudiantil de Singapur sin relación con la agencia. Hoy cualquiera que haga clic en "LinkedIn" desde el sitio termina en la página de otra empresa.
 
 ### Instagram y Facebook del footer son placeholders (no son perfiles reales)
-- [ ] `components/Footer.tsx:15-16` — los links "Instagram" y "Facebook" apuntan los dos a `https://novarix.agency/` (el propio home), no a perfiles de redes sociales. Si no existen esas cuentas, sacar los links; si existen, cargar las URLs reales.
+- [x] Resuelto: cargados los perfiles reales (instagram.com/novarix.agency y la página de Facebook) en `lib/site.ts`. Antes: `components/Footer.tsx:15-16` — los links "Instagram" y "Facebook" apuntan los dos a `https://novarix.agency/` (el propio home), no a perfiles de redes sociales. Si no existen esas cuentas, sacar los links; si existen, cargar las URLs reales.
 
 ### Next.js 14.2.3 con vulnerabilidad crítica de RCE
 - [ ] `npm audit`: **14 vulnerabilidades (1 crítica, 11 altas, 1 moderada, 1 baja)**.

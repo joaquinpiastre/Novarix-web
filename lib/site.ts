@@ -31,8 +31,8 @@ export const CONTACT_ENDPOINT = "https://panel.novarix.agency/api/public/contact
 
 /** Redes de Novarix. Las vacias no se muestran. */
 export const SOCIALS: { name: "Instagram" | "Facebook" | "LinkedIn" | "TikTok"; href: string }[] = [
-  { name: "Instagram", href: "" },
-  { name: "Facebook", href: "" },
+  { name: "Instagram", href: "https://www.instagram.com/novarix.agency/" },
+  { name: "Facebook", href: "https://www.facebook.com/profile.php?id=61574285406123" },
   { name: "LinkedIn", href: "" },
   { name: "TikTok", href: "" },
 ].filter((s) => s.href) as { name: "Instagram" | "Facebook" | "LinkedIn" | "TikTok"; href: string }[];
