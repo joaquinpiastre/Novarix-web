@@ -23,14 +23,8 @@ export const ADDRESS = {
   embedUrl: "https://www.google.com/maps?q=Alsina+2095,+San+Rafael,+Mendoza&output=embed",
 };
 
-/**
- * Agenda de citas de Google Calendar (Calendar > Crear > Agenda de citas >
- * Compartir > Sitio web > copiar el link del "src" del iframe). Con esto las
- * reuniones caen en el calendario, se crea el Meet y Gmail manda la
- * confirmacion y los recordatorios. Vacio = la pagina /agendar ofrece
- * WhatsApp mientras tanto.
- */
-export const BOOKING_EMBED_URL = "";
+/** Agenda de la web: horarios tomados (GET) y nuevas reuniones (POST). Quedan en el panel, seccion "Reuniones". */
+export const MEETINGS_ENDPOINT = "https://panel.novarix.agency/api/public/meetings";
 
 /** Formulario de contacto: lo recibe el Panel Novarix (seccion "Consultas web"). */
 export const CONTACT_ENDPOINT = "https://panel.novarix.agency/api/public/contact";

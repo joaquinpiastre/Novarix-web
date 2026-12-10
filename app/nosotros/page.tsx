@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CtaBand, PageHeader, SectionTitle } from "@/components/Blocks";
-import { ArrowRight, Pin } from "@/components/Icons";
-import { PROJECTS } from "@/lib/projects";
+import { CtaBand, PageHeader } from "@/components/Blocks";
+import { ArrowRight, Calendar, FileText, Handshake, Pin, Rocket, Wrench } from "@/components/Icons";
 import { ADDRESS } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,85 +11,68 @@ export const metadata: Metadata = {
   alternates: { canonical: "/nosotros/" },
 };
 
-const WAYS = [
-  {
-    title: "Primero entendemos el negocio",
-    text: "Antes de hablar de tecnología, vemos cómo trabajás hoy: qué se hace a mano, dónde se pierde tiempo y qué querés que pase. Recién ahí proponemos.",
-  },
-  {
-    title: "Precio y plazo cerrados",
-    text: "Te pasamos una propuesta por escrito con lo que incluye, cuánto cuesta y cuándo está. Si algo cambia en el camino, lo hablamos antes de hacerlo.",
-  },
-  {
-    title: "Entregas cortas",
-    text: "Cada dos o tres semanas ves algo funcionando y nos decís qué ajustar. Nada de desaparecer tres meses y volver con algo que no era.",
-  },
-  {
-    title: "Seguimos después de entregar",
-    text: "Capacitamos a tu equipo, quedamos en contacto directo por WhatsApp y damos soporte y mejoras mensuales. El sistema sigue creciendo con vos.",
-  },
+const STATS = [
+  { v: "+35", l: "proyectos entregados" },
+  { v: "+30", l: "clientes" },
+  { v: "6", l: "rubros" },
+  { v: "100%", l: "hecho en San Rafael" },
 ];
 
-const VALUES = [
-  { title: "Hablamos claro", text: "Sin palabras raras. Si algo no conviene hacerlo, te lo decimos." },
-  { title: "Somos dueños del resultado", text: "No entregamos un sistema y nos vamos: nos importa que lo usen y que sirva." },
-  { title: "Cerca", text: "Estamos en San Rafael. Nos podés venir a ver, y también trabajamos con todo el país." },
+const WAYS = [
+  { icon: Handshake, title: "Entendemos tu negocio", text: "Antes de proponer, vemos cómo trabajás hoy." },
+  { icon: FileText, title: "Precio y plazo cerrados", text: "Todo por escrito, sin sorpresas." },
+  { icon: Wrench, title: "Entregas cortas", text: "Ves algo funcionando cada pocas semanas." },
+  { icon: Rocket, title: "Seguimos con vos", text: "Capacitación, soporte y mejoras." },
 ];
+
+const SECTORS = ["Salud", "Comercio", "Distribución", "Industria", "Educación", "Clubes", "Gastronomía", "Turismo"];
 
 export default function NosotrosPage() {
-  const systems = PROJECTS.filter((p) => p.categories.some((c) => c === "software" || c === "app")).length;
   return (
     <>
-      <PageHeader
-        eyebrow="Nosotros"
-        title="Un equipo de San Rafael que hace tecnología para empresas reales"
-        intro="Novarix nació para que las empresas y PyMEs de la región tengan sistemas, apps y marketing del nivel de una empresa grande, con alguien cerca que los entienda y les responda."
-      />
+      <PageHeader eyebrow="Nosotros" title="Tecnología para empresas reales, hecha en San Rafael" intro="Sistemas, apps y marketing de nivel, con alguien cerca que te entiende y te responde." />
 
-      <section className="container-site grid gap-10 pb-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
-        <div className="space-y-5 text-lg leading-relaxed text-ink-2">
-          <p>
-            Empezamos haciendo páginas web y campañas para comercios de San Rafael. Muy rápido nos dimos cuenta de que el
-            problema de fondo casi nunca era la página: era que los pedidos llegaban por cinco lados, el stock se llevaba en
-            una planilla y nadie sabía bien cuánto se había vendido.
+      <section className="container-site grid items-center gap-10 pb-20 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p className="font-display text-[28px] font-medium leading-snug tracking-tight text-ink sm:text-[34px]">
+            Empezamos haciendo webs. Hoy hacemos los <span className="text-brand">sistemas que hacen andar</span> a comercios, hospitales,
+            distribuidoras y clubes.
           </p>
-          <p>
-            Por eso hoy hacemos sobre todo <strong className="text-ink">sistemas a medida</strong>: el sistema de gestión de
-            una cadena de pinturerías, la app de socios de un hospital, la plataforma de una distribuidora, el sistema de
-            un club. Y los combinamos con la web y el marketing para que, además de ordenarse, el negocio venda más.
-          </p>
-          <p>
-            Trabajamos con comercios, salud, educación, industria, gastronomía, clubes e instituciones. Cada proyecto lo
-            llevamos de punta a punta: diseño, desarrollo, puesta en marcha, capacitación y soporte.
-          </p>
+          <ul className="mt-8 flex flex-wrap gap-2">
+            {SECTORS.map((s) => (
+              <li key={s} className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-ink-2 ring-1 ring-line">
+                {s}
+              </li>
+            ))}
+          </ul>
         </div>
-        <dl className="grid grid-cols-2 gap-px self-start overflow-hidden rounded-3xl border border-line bg-line">
-          {[
-            { v: "+35", l: "proyectos entregados" },
-            { v: `${systems}`, l: "sistemas y apps a medida en uso" },
-            { v: "+30", l: "empresas e instituciones que confían en nosotros" },
-            { v: "6", l: "rubros: salud, comercio, industria, educación, clubes y gastronomía" },
-          ].map((s) => (
-            <div key={s.l} className="bg-card p-6">
-              <dt className="font-display text-4xl font-semibold tracking-tight text-ink">{s.v}</dt>
-              <dd className="mt-2 text-sm leading-snug text-muted">{s.l}</dd>
+        <dl className="grid grid-cols-2 gap-4">
+          {STATS.map((s, i) => (
+            <div
+              key={s.l}
+              className={`reveal rounded-[28px] p-7 ${
+                ["bg-brand text-white", "bg-white ring-1 ring-line", "bg-brand-lilac text-brand-ink", "bg-brand-magenta text-white"][i]
+              }`}
+            >
+              <dt className="font-display text-5xl font-semibold tracking-tight">{s.v}</dt>
+              <dd className="mt-2 text-sm font-medium opacity-80">{s.l}</dd>
             </div>
           ))}
         </dl>
       </section>
 
-      <section className="bg-night py-20 text-white">
+      <section className="bg-night py-20 text-white sm:py-24">
         <div className="container-site">
-          <p className="eyebrow !text-white/60">Cómo trabajamos</p>
-          <h2 className="mt-3 max-w-2xl font-display text-[32px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[44px]">
-            Lo que podés esperar de nosotros
-          </h2>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-3xl border border-night-line bg-night-line sm:grid-cols-2">
-            {WAYS.map((w, i) => (
-              <div key={w.title} className="bg-night p-7 sm:p-9">
-                <span className="font-display text-sm font-semibold text-white/40">0{i + 1}</span>
-                <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight">{w.title}</h3>
-                <p className="mt-3 leading-relaxed text-white/70">{w.text}</p>
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.14em] text-brand-pink">Cómo trabajamos</p>
+          <h2 className="mt-3 text-center font-display text-[34px] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-[48px]">Lo que podés esperar</h2>
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {WAYS.map(({ icon: Icon, title, text }) => (
+              <div key={title} className="reveal rounded-[28px] bg-night-2 p-7 ring-1 ring-night-line">
+                <span className="flex size-12 items-center justify-center rounded-2xl bg-brand">
+                  <Icon size={24} />
+                </span>
+                <h3 className="mt-6 font-display text-xl font-semibold tracking-tight">{title}</h3>
+                <p className="mt-2 text-white/65">{text}</p>
               </div>
             ))}
           </div>
@@ -98,35 +80,19 @@ export default function NosotrosPage() {
       </section>
 
       <section className="container-site py-20">
-        <SectionTitle eyebrow="En qué creemos" title="Tres cosas que no negociamos" />
-        <div className="mt-10 grid gap-5 md:grid-cols-3">
-          {VALUES.map((v) => (
-            <div key={v.title} className="card p-7">
-              <h3 className="font-display text-xl font-semibold tracking-tight text-ink">{v.title}</h3>
-              <p className="mt-2 leading-relaxed text-ink-2">{v.text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="container-site pb-6">
-        <div className="grid items-center gap-8 rounded-3xl border border-line bg-card p-6 sm:p-10 lg:grid-cols-2">
+        <div className="grid items-center gap-8 overflow-hidden rounded-[28px] bg-white p-6 ring-1 ring-line sm:p-10 lg:grid-cols-2">
           <div>
-            <p className="eyebrow">Dónde estamos</p>
-            <h2 className="h-display mt-3 text-[30px] leading-tight sm:text-[38px]">Vení a tomar un café a la oficina</h2>
-            <p className="mt-4 flex items-start gap-2 text-lg text-ink-2">
-              <Pin size={20} className="mt-1 shrink-0 text-brand" /> {ADDRESS.full}
-            </p>
-            <p className="mt-3 leading-relaxed text-ink-2">
-              Trabajamos con empresas de San Rafael y de toda Mendoza, y a distancia con clientes de otras provincias, como
-              Neuquén.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/agendar/" className="btn-primary">
-                Agendar una reunión <ArrowRight size={18} />
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+              <Pin size={24} />
+            </span>
+            <h2 className="h-display mt-5 text-[30px] leading-tight sm:text-[38px]">Vení a conocernos</h2>
+            <p className="mt-3 text-lg text-ink-2">{ADDRESS.full}</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/agendar/" className="btn-brand">
+                <Calendar size={18} /> Agendar una reunión
               </Link>
               <a href={ADDRESS.mapsUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
-                Cómo llegar
+                Cómo llegar <ArrowRight size={16} />
               </a>
             </div>
           </div>

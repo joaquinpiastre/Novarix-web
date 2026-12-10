@@ -4,6 +4,7 @@ import { query, queryOne } from "@/lib/db";
 import { log } from "@/lib/log";
 import { notifyMany } from "@/lib/notifications/create";
 import { getClientIp } from "@/lib/utils/request";
+import { publicCors } from "@/lib/public/cors";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -12,11 +13,6 @@ export const dynamic = "force-dynamic";
 // Sin sesion: se valida el origen, hay un campo trampa para bots y un limite
 // por IP. Cada consulta queda en /consultas y avisa a los administradores.
 
-const ALLOWED_ORIGINS = new Set([
-  "https://novarix.agency",
-  "https://www.novarix.agency",
-  ...(process.env.PUBLIC_SITE_EXTRA_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean),
-]);
 const MAX_PER_HOUR = 5;
 
 const bodySchema = z.object({
@@ -32,24 +28,13 @@ const bodySchema = z.object({
   website: z.string().max(200).optional().default(""),
 });
 
-function cors(origin: string | null): Record<string, string> {
-  if (!origin || !ALLOWED_ORIGINS.has(origin)) return {};
-  return {
-    "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-    "Access-Control-Max-Age": "86400",
-    Vary: "Origin",
-  };
-}
-
 export async function OPTIONS(req: NextRequest) {
-  return new NextResponse(null, { status: 204, headers: cors(req.headers.get("origin")) });
+  return new NextResponse(null, { status: 204, headers: publicCors(req.headers.get("origin")) });
 }
 
 export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin");
-  const headers = cors(origin);
+  const headers = publicCors(origin);
   if (!headers["Access-Control-Allow-Origin"]) {
     return NextResponse.json({ error: "Origen no permitido." }, { status: 403 });
   }

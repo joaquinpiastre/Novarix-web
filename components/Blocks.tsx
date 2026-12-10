@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CATEGORY_LABELS, type Project } from "@/lib/projects";
+import type { Project } from "@/lib/projects";
 import { whatsappUrl } from "@/lib/site";
 import { ArrowRight, Calendar, Check, Plus, WhatsApp } from "./Icons";
 import { ProjectArt } from "./ProjectArt";
@@ -32,8 +32,8 @@ export function SectionTitle({ eyebrow, title, intro, center = false }: { eyebro
 
 /** Cierre de cada pagina: agendar o escribir. */
 export function CtaBand({
-  title = "Contanos qué necesitás y te decimos cómo lo resolveríamos",
-  text = "Una reunión de 30 minutos, por videollamada o en nuestra oficina de San Rafael. Sin costo y sin compromiso: salís con una idea clara de qué hacer, cuánto cuesta y cuánto tarda.",
+  title = "¿Arrancamos?",
+  text = "Una reunión de 30 minutos, sin costo. Salís sabiendo qué hacer, cuánto cuesta y cuánto tarda.",
 }: {
   title?: string;
   text?: string;
@@ -95,27 +95,15 @@ export function ProjectCard({ project, large = false }: { project: Project; larg
   return (
     <Link
       href={`/trabajo/${project.id}/`}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-card transition-shadow hover:shadow-lift"
+      className="reveal group flex h-full flex-col overflow-hidden rounded-[28px] bg-card ring-1 ring-line transition-shadow hover:shadow-lift"
     >
-      <ProjectArt id={project.id} hover className={large ? "h-[340px]" : "h-[280px]"} />
+      <ProjectArt id={project.id} hover className={large ? "h-[340px]" : "h-[300px]"} />
       <div className="flex flex-1 flex-col p-6">
-        <p className="text-sm text-muted">
-          {project.client} · {project.location}
-        </p>
-        <h3 className="mt-2 font-display text-[22px] font-semibold leading-tight tracking-tight text-ink">{project.headline}</h3>
-        <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{project.summary}</p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-          <div className="flex flex-wrap gap-1.5">
-            {project.categories.slice(0, 3).map((c) => (
-              <span key={c} className="rounded-full bg-brand-soft px-2.5 py-1 text-xs font-medium text-brand-dark">
-                {CATEGORY_LABELS[c]}
-              </span>
-            ))}
-          </div>
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-ink group-hover:text-brand">
-            Ver el caso <ArrowRight size={16} />
-          </span>
-        </div>
+        <p className="text-xs font-semibold uppercase tracking-wider text-brand">{project.client}</p>
+        <h3 className="mt-2 font-display text-[21px] font-semibold leading-tight tracking-tight text-ink">{project.headline}</h3>
+        <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-ink group-hover:text-brand">
+          Ver el caso <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+        </span>
       </div>
     </Link>
   );

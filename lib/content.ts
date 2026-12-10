@@ -4,18 +4,21 @@ export const TESTIMONIALS = [
   {
     name: "Equipo Ceramicasa",
     role: "Ceramicasa · San Rafael",
+    short: "Hoy tenemos un canal claro para clientes y un equipo que entiende comercio, no solo pantallas.",
     quote:
       "Necesitábamos que la web reflejara el catálogo y la seriedad del negocio, y que el marketing acompañe. Hoy tenemos un canal claro para clientes y un equipo que entiende comercio, no solo pantallas.",
   },
   {
     name: "Hospital Español del Sur",
     role: "Institución de salud · Mendoza",
+    short: "La implementación fue pensada para usuarios reales, no solo para el escritorio.",
     quote:
       "La web institucional y la app para socios nos permitieron ordenar información y trámites en un solo ecosistema multiplataforma. La implementación fue pensada para usuarios reales, no solo para el escritorio.",
   },
   {
     name: "Equipo Tirúa",
     role: "Espacio de arte y naturaleza · San Rafael",
+    short: "Novarix entendió el modelo de negocio y fue iterando con nosotros hasta que el flujo diario realmente cerró.",
     quote:
       "Armamos pagos, administración y herramientas operativas en un mismo sistema. Novarix entendió el modelo de negocio y fue iterando con nosotros hasta que el flujo diario realmente cerró.",
   },

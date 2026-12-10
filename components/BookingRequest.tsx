@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { CONTACT_EMAIL, CONTACT_ENDPOINT } from "@/lib/site";
-import { Calendar, Check, Clock, Pin, Video } from "./Icons";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { MEETINGS_ENDPOINT, whatsappUrl } from "@/lib/site";
+import { Calendar, Check, Clock, Pin, Video, WhatsApp } from "./Icons";
 
-// Calendario para pedir una reunion. Se usa mientras no este cargada la agenda
-// de citas de Google (BOOKING_EMBED_URL). El pedido llega al panel (Consultas
-// web) y desde ahi se manda la invitacion de Google Calendar con el Meet.
+// Calendario para agendar una reunion. La reunion queda guardada en el Panel
+// Novarix (seccion "Reuniones") y despues se abre WhatsApp con todos los datos
+// para confirmarla. Los horarios ya tomados no se ofrecen.
+// Horarios y feriados: misma lista que panel/lib/meetings/slots.ts.
 
 const TIMES = ["09:30", "10:30", "11:30", "12:30", "16:00", "17:00", "18:00"];
+const CLOSED = new Set(["01-01", "05-01", "05-25", "06-20", "07-09", "12-08", "12-24", "12-25", "12-31"]);
 const DAY_NAMES = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
 const DAY_LONG = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -16,71 +18,112 @@ const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", 
 const field =
   "mt-1.5 w-full rounded-xl border border-line bg-white px-4 py-3 text-base font-normal text-ink outline-none transition placeholder:text-muted/70 focus:border-brand focus:ring-4 focus:ring-brand/10";
 
-// Feriados fijos (mes-dia) en los que no hay reuniones.
-const CLOSED = new Set(["1-1", "5-1", "5-25", "6-20", "7-9", "12-8", "12-24", "12-25", "12-31"]);
+const pad = (n: number) => String(n).padStart(2, "0");
 
-function nextWorkdays(count: number): Date[] {
-  const out: Date[] = [];
-  const d = new Date();
-  d.setHours(12, 0, 0, 0);
+/** Fecha y hora actuales en Argentina (UTC-3), sin depender de la zona del navegador. */
+function nowInArgentina(): Date {
+  return new Date(Date.now() - 3 * 60 * 60 * 1000);
+}
+
+type Day = { key: string; weekday: number; day: number; month: number };
+
+function nextWorkdays(count: number): Day[] {
+  const out: Day[] = [];
+  const d = nowInArgentina();
+  d.setUTCHours(12, 0, 0, 0);
   while (out.length < count) {
-    d.setDate(d.getDate() + 1);
-    const wd = d.getDay();
-    if (wd !== 0 && wd !== 6 && !CLOSED.has(`${d.getMonth() + 1}-${d.getDate()}`)) out.push(new Date(d));
+    d.setUTCDate(d.getUTCDate() + 1);
+    const wd = d.getUTCDay();
+    const mmdd = `${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+    if (wd !== 0 && wd !== 6 && !CLOSED.has(mmdd)) {
+      out.push({ key: `${d.getUTCFullYear()}-${mmdd}`, weekday: wd, day: d.getUTCDate(), month: d.getUTCMonth() });
+    }
   }
   return out;
 }
 
-function longDate(d: Date): string {
-  return `${DAY_LONG[d.getDay()]} ${d.getDate()} de ${MONTHS[d.getMonth()]}`;
-}
-
 export function BookingRequest() {
-  const [days, setDays] = useState<Date[]>([]);
-  const [day, setDay] = useState<number | null>(null);
+  const [days, setDays] = useState<Day[]>([]);
+  const [taken, setTaken] = useState<Set<string>>(new Set());
+  const [day, setDay] = useState<Day | null>(null);
   const [time, setTime] = useState<string | null>(null);
   const [mode, setMode] = useState<"meet" | "oficina">("meet");
-  const [v, setV] = useState({ name: "", email: "", phone: "", topic: "", website: "" });
-  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
+  const [v, setV] = useState({ name: "", phone: "", email: "", company: "", topic: "", website: "" });
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
 
-  // Las fechas se calculan en el navegador (la pagina es estatica).
-  useEffect(() => setDays(nextWorkdays(15)), []);
+  const loadTaken = useCallback(async () => {
+    try {
+      const res = await fetch(MEETINGS_ENDPOINT, { cache: "no-store" });
+      if (res.ok) setTaken(new Set(((await res.json()) as { taken: string[] }).taken));
+    } catch {
+      // Sin conexion con el panel: se muestran todos los horarios.
+    }
+  }, []);
 
-  const chosen = day !== null ? days[day] : null;
+  // Las fechas se calculan en el navegador (la pagina es estatica).
+  useEffect(() => {
+    setDays(nextWorkdays(15));
+    loadTaken();
+  }, [loadTaken]);
+
   const summary = useMemo(
-    () => (chosen && time ? `${longDate(chosen)} a las ${time} · ${mode === "meet" ? "Google Meet" : "en la oficina"}` : ""),
-    [chosen, time, mode]
+    () =>
+      day && time
+        ? `${DAY_LONG[day.weekday]} ${day.day} de ${MONTHS[day.month]} a las ${time} · ${mode === "meet" ? "Google Meet" : "en la oficina"}`
+        : "",
+    [day, time, mode]
   );
+
+  const whatsappText = useMemo(
+    () =>
+      [
+        "¡Hola Novarix! Agendé una reunión desde la web:",
+        "",
+        `📅 ${summary} (hora Argentina)`,
+        `👤 ${v.name.trim()}${v.company.trim() ? ` · ${v.company.trim()}` : ""}`,
+        `📞 ${v.phone.trim()}`,
+        v.email.trim() ? `✉️ ${v.email.trim()}` : "",
+        v.topic.trim() ? `📝 ${v.topic.trim()}` : "",
+      ]
+        .filter((l, i) => l || i === 1)
+        .join("\n"),
+    [summary, v]
+  );
+
+  function isPast(d: Day, t: string): boolean {
+    // Al menos 2 horas de anticipacion.
+    const slot = Date.parse(`${d.key}T${t}:00-03:00`);
+    return slot < Date.now() + 2 * 60 * 60 * 1000;
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!chosen || !time) return setError("Elegí un día y un horario.");
+    if (!day || !time) return setError("Elegí un día y un horario.");
     if (v.name.trim().length < 2) return setError("Escribí tu nombre.");
-    if (!/^\S+@\S+\.\S+$/.test(v.email.trim())) return setError("Revisá tu correo: ahí te llega la invitación.");
+    if (v.phone.replace(/\D/g, "").length < 8) return setError("Escribí tu WhatsApp con código de área.");
+    if (v.email.trim() && !/^\S+@\S+\.\S+$/.test(v.email.trim())) return setError("Revisá tu correo.");
     setError("");
     setState("sending");
     try {
-      const res = await fetch(CONTACT_ENDPOINT, {
+      const res = await fetch(MEETINGS_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: v.name,
-          email: v.email,
-          phone: v.phone,
-          company: "",
-          service: "Reunión agendada",
-          budget: "",
-          message: `Pidió una reunión para el ${summary} (hora Argentina).${v.topic.trim() ? `\n\nTema: ${v.topic.trim()}` : ""}`,
-          page: "/agendar/",
-          website: v.website,
-        }),
+        body: JSON.stringify({ date: day.key, time, mode, ...v }),
       });
-      if (!res.ok) throw new Error(String(res.status));
-      setState("done");
+      if (res.status === 409 || res.status === 400) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        setError(data.error ?? "Ese horario no está disponible. Elegí otro.");
+        setTime(null);
+        setState("idle");
+        loadTaken();
+        return;
+      }
     } catch {
-      setState("error");
+      // Si el panel no responde, igual se manda todo por WhatsApp.
     }
+    setState("done");
+    window.location.assign(whatsappUrl(whatsappText));
   }
 
   if (state === "done") {
@@ -89,14 +132,14 @@ export function BookingRequest() {
         <span className="flex size-14 items-center justify-center rounded-full bg-[#E7F5EC] text-ok">
           <Check size={28} />
         </span>
-        <h2 className="h-display mt-5 text-3xl">¡Reunión pedida!</h2>
+        <h2 className="h-display mt-5 text-3xl">¡Reunión agendada!</h2>
         <p className="mt-3 max-w-md text-lg leading-relaxed text-ink-2">
-          Te reservamos el <b className="text-ink">{summary}</b>.
+          <b className="text-ink">{summary}</b>
         </p>
-        <p className="mt-2 max-w-md leading-relaxed text-muted">
-          Te llega la invitación de Google Calendar a <b className="text-ink-2">{v.email}</b>
-          {mode === "meet" ? " con el link de Google Meet." : " con la dirección de la oficina."}
-        </p>
+        <p className="mt-2 max-w-md text-muted">Mandanos el mensaje por WhatsApp para confirmarla.</p>
+        <a href={whatsappUrl(whatsappText)} className="btn mt-7 bg-whatsapp text-white hover:brightness-95">
+          <WhatsApp size={18} /> Abrir WhatsApp
+        </a>
       </div>
     );
   }
@@ -109,44 +152,55 @@ export function BookingRequest() {
       </div>
       <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
         {days.length === 0
-          ? Array.from({ length: 15 }).map((_, i) => <span key={i} className="h-[62px] animate-pulse rounded-xl bg-[#F2ECFB]" />)
-          : days.map((d, i) => (
-              <button
-                key={d.toISOString()}
-                type="button"
-                onClick={() => setDay(i)}
-                aria-pressed={day === i}
-                className={`flex flex-col items-center rounded-xl py-2.5 text-sm transition-colors ${
-                  day === i ? "bg-brand text-white" : "bg-white text-ink ring-1 ring-line hover:ring-brand/50"
-                }`}
-              >
-                <span className={`text-xs ${day === i ? "text-white/75" : "text-muted"}`}>{DAY_NAMES[d.getDay()]}</span>
-                <span className="font-display text-lg font-semibold leading-tight">{d.getDate()}</span>
-                <span className={`text-[11px] ${day === i ? "text-white/75" : "text-muted"}`}>{MONTHS[d.getMonth()].slice(0, 3)}</span>
-              </button>
-            ))}
+          ? Array.from({ length: 15 }).map((_, i) => <span key={i} className="h-[74px] animate-pulse rounded-xl bg-[#F2ECFB]" />)
+          : days.map((d) => {
+              const full = TIMES.every((t) => taken.has(`${d.key}T${t}`) || isPast(d, t));
+              const sel = day?.key === d.key;
+              return (
+                <button
+                  key={d.key}
+                  type="button"
+                  disabled={full}
+                  onClick={() => {
+                    setDay(d);
+                    if (time && (taken.has(`${d.key}T${time}`) || isPast(d, time))) setTime(null);
+                  }}
+                  aria-pressed={sel}
+                  className={`flex flex-col items-center rounded-xl py-2.5 text-sm transition-colors disabled:opacity-35 ${
+                    sel ? "bg-brand text-white" : "bg-white text-ink ring-1 ring-line hover:ring-brand/50"
+                  }`}
+                >
+                  <span className={`text-xs ${sel ? "text-white/75" : "text-muted"}`}>{DAY_NAMES[d.weekday]}</span>
+                  <span className="font-display text-lg font-semibold leading-tight">{d.day}</span>
+                  <span className={`text-[11px] ${sel ? "text-white/75" : "text-muted"}`}>{full ? "completo" : MONTHS[d.month].slice(0, 3)}</span>
+                </button>
+              );
+            })}
       </div>
 
-      <div className="mt-8 flex items-center gap-2">
+      <div className="mt-8 flex flex-wrap items-center gap-2">
         <Clock size={20} className="text-brand" />
         <h2 className="font-display text-xl font-semibold tracking-tight text-ink">2. Elegí el horario</h2>
         <span className="text-sm text-muted">(hora Argentina)</span>
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
-        {TIMES.map((t) => (
-          <button
-            key={t}
-            type="button"
-            onClick={() => setTime(t)}
-            aria-pressed={time === t}
-            disabled={day === null}
-            className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-40 ${
-              time === t ? "bg-brand text-white" : "bg-white text-ink ring-1 ring-line hover:ring-brand/50"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+        {TIMES.map((t) => {
+          const unavailable = !day || taken.has(`${day.key}T${t}`) || isPast(day, t);
+          return (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTime(t)}
+              aria-pressed={time === t}
+              disabled={unavailable}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-35 ${
+                time === t ? "bg-brand text-white" : "bg-white text-ink ring-1 ring-line hover:ring-brand/50"
+              } ${day && taken.has(`${day.key}T${t}`) ? "line-through" : ""}`}
+            >
+              {t}
+            </button>
+          );
+        })}
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-2 sm:max-w-md">
@@ -177,14 +231,18 @@ export function BookingRequest() {
           <input className={field} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} autoComplete="name" />
         </label>
         <label className="block text-sm font-semibold text-ink">
-          Correo * <span className="font-normal text-muted">(ahí te llega la invitación)</span>
+          WhatsApp *
+          <input className={field} type="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} autoComplete="tel" placeholder="260 4123456" />
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          Empresa o negocio
+          <input className={field} value={v.company} onChange={(e) => setV({ ...v, company: e.target.value })} autoComplete="organization" />
+        </label>
+        <label className="block text-sm font-semibold text-ink">
+          Correo
           <input className={field} type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} autoComplete="email" />
         </label>
-        <label className="block text-sm font-semibold text-ink">
-          Teléfono
-          <input className={field} type="tel" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} autoComplete="tel" />
-        </label>
-        <label className="block text-sm font-semibold text-ink">
+        <label className="block text-sm font-semibold text-ink sm:col-span-2">
           ¿De qué querés hablar?
           <input className={field} value={v.topic} onChange={(e) => setV({ ...v, topic: e.target.value })} placeholder="Ej.: un sistema para el reparto" />
         </label>
@@ -192,20 +250,11 @@ export function BookingRequest() {
       </div>
 
       {error && <p className="mt-4 text-sm font-medium text-[#B42318]">{error}</p>}
-      {state === "error" && (
-        <p className="mt-4 rounded-xl border border-[#F5C2C0] bg-[#FDF2F2] p-4 text-[15px] text-ink">
-          No pudimos registrar el pedido. Probá de nuevo en un momento o escribinos a{" "}
-          <a className="font-semibold text-brand underline" href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Quiero agendar una reunión")}&body=${encodeURIComponent(summary)}`}>
-            {CONTACT_EMAIL}
-          </a>
-          .
-        </p>
-      )}
 
       <div className="mt-6 flex flex-col items-start gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-2">{summary ? <b>{summary}</b> : "Elegí día y horario para continuar."}</p>
-        <button type="submit" disabled={state === "sending" || !summary} className="btn-brand disabled:opacity-50">
-          {state === "sending" ? "Agendando…" : "Agendar reunión"}
+        <button type="submit" disabled={state === "sending" || !summary} className="btn bg-whatsapp text-white hover:brightness-95 disabled:opacity-50">
+          <WhatsApp size={18} /> {state === "sending" ? "Agendando…" : "Confirmar por WhatsApp"}
         </button>
       </div>
     </form>

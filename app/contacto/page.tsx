@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageHeader } from "@/components/Blocks";
+import { Faq, PageHeader } from "@/components/Blocks";
+import { HOME_FAQ } from "@/lib/content";
 import { ContactForm } from "@/components/ContactForm";
 import { ArrowRight, Calendar, Mail, Pin, SOCIAL_ICONS, WhatsApp } from "@/components/Icons";
 import { ADDRESS, CONTACT_EMAIL, SOCIALS, WHATSAPP_DISPLAY, whatsappUrl } from "@/lib/site";
@@ -23,7 +24,7 @@ export default function ContactoPage() {
       <PageHeader
         eyebrow="Contacto"
         title="Contanos qué necesitás"
-        intro="Dejanos tu consulta y te respondemos en menos de 24 horas hábiles. Si es más fácil, escribinos por WhatsApp o agendá directamente una reunión."
+        intro="Te respondemos en menos de 24 horas hábiles."
       />
 
       <section className="container-site grid gap-8 pb-16 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -89,6 +90,13 @@ export default function ContactoPage() {
             </div>
           )}
         </aside>
+      </section>
+
+      <section className="container-site pb-16">
+        <h2 className="h-display text-center text-[30px] sm:text-[40px]">Preguntas frecuentes</h2>
+        <div className="mx-auto mt-8 max-w-3xl">
+          <Faq items={HOME_FAQ} />
+        </div>
       </section>
 
       <section className="container-site pb-20">

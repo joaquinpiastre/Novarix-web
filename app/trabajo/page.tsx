@@ -16,7 +16,7 @@ export default function TrabajoPage() {
       <PageHeader
         eyebrow="Trabajos"
         title="Lo que hicimos para otros negocios"
-        intro="Una selección de los sistemas, apps y webs que están funcionando. Cada caso cuenta el problema, qué construimos y cómo se usa."
+        intro="Sistemas, apps y webs que hoy están funcionando."
       />
       <section className="container-site pb-16">
         <WorkGrid />

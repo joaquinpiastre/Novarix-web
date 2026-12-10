@@ -32,15 +32,15 @@ export default function ProductosPage() {
       <PageHeader
         eyebrow="Productos Novarix"
         title="Herramientas propias, listas para tu negocio"
-        intro="Las construimos para nuestros clientes y hoy se pueden implementar en cualquier empresa. Te ayudamos a configurarlas, cargar tus datos y capacitar a tu equipo."
+        intro="Listas para usar. Las configuramos con tus datos y capacitamos a tu equipo."
       />
       <div className="container-site space-y-6 pb-8">
-        {PRODUCTS.map((p, i) => (
-          <section key={p.id} id={p.id} className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-card">
-            <div className="grid lg:grid-cols-[1.1fr_1fr]">
-              <div className="p-7 sm:p-10">
+        {[...PRODUCTS].sort((a, b) => (a.id === "erp" ? -1 : b.id === "erp" ? 1 : 0)).map((p, i) => (
+          <section key={p.id} id={p.id} className="reveal scroll-mt-24 overflow-hidden rounded-[28px] bg-card ring-1 ring-line">
+            <div className={`grid lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
+              <div className="flex flex-col justify-center p-7 sm:p-12">
                 <span
-                  className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+                  className={`inline-flex self-start rounded-full px-2.5 py-1 text-xs font-semibold ${
                     p.status === "disponible" ? "bg-[#E7F5EC] text-ok" : "bg-[#FDF1E2] text-warn"
                   }`}
                 >
@@ -48,18 +48,16 @@ export default function ProductosPage() {
                 </span>
                 <h2 className="h-display mt-4 text-[30px] leading-[1.05] sm:text-[40px]">{p.name}</h2>
                 <p className="mt-3 font-display text-xl font-medium tracking-tight text-brand">{p.tagline}</p>
-                <p className="mt-5 text-[17px] leading-relaxed text-ink-2">{p.description}</p>
-                <Bullets items={p.features} className="mt-7" />
-                <p className="mt-7 text-sm text-muted">Ideal para: {p.forWho}</p>
+                <Bullets items={p.features.slice(0, 4)} className="mt-7" />
               </div>
-              <div className="flex items-center justify-center px-6 py-12" style={{ background: ART_BG[i % ART_BG.length] }}>
+              <div className="flex min-h-[340px] items-center justify-center px-6 py-12" style={{ background: ART_BG[i % ART_BG.length] }}>
                 <Screen kind={SCREEN_FOR[p.id] ?? "dashboard"} className="w-full max-w-[440px] [&>div]:mx-auto" />
               </div>
             </div>
           </section>
         ))}
       </div>
-      <CtaBand title="¿Querés verlo funcionando?" text="Agendá una reunión y te mostramos el producto con datos de ejemplo de tu rubro." />
+      <CtaBand title="¿Querés verlo funcionando?" text="Agendá una reunión y te lo mostramos con datos de tu rubro." />
     </>
   );
 }

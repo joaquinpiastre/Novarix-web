@@ -21,6 +21,7 @@ import {
   FolderOpen,
   Megaphone,
   Inbox,
+  CalendarClock,
   type LucideIcon,
 } from "lucide-react";
 
@@ -52,6 +53,12 @@ export const NAV_LINKS: NavLink[] = [
     href: "/consultas",
     label: "Consultas web",
     icon: Inbox,
+    permission: "clients.manage",
+  },
+  {
+    href: "/reuniones",
+    label: "Reuniones",
+    icon: CalendarClock,
     permission: "clients.manage",
   },
   {

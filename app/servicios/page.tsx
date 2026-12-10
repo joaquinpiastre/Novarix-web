@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bullets, CtaBand, PageHeader } from "@/components/Blocks";
-import { ArrowRight, Check } from "@/components/Icons";
+import { CtaBand, PageHeader } from "@/components/Blocks";
+import { ArrowRight, Bot, Check, Globe, Layers, Megaphone, Phone } from "@/components/Icons";
 import { Screen } from "@/components/Screens";
 import { projectById, type ScreenKind } from "@/lib/projects";
 import { SERVICES } from "@/lib/services";
@@ -21,6 +21,19 @@ const ART_BG = [
   "linear-gradient(135deg, #F7EDFF, #E3CCFD)",
 ];
 
+const SERVICE_ICON: Record<string, (p: { size?: number; className?: string }) => JSX.Element> = {
+  sistemas: Layers,
+  apps: Phone,
+  webs: Globe,
+  marketing: Megaphone,
+  automatizacion: Bot,
+};
+
+/** Primera parte de cada item, para mostrarlo como etiqueta corta. */
+function short(t: string): string {
+  return t.split(/[:(]/)[0].trim();
+}
+
 const SCREEN_FOR: Record<string, ScreenKind> = {
   sistemas: "records",
   apps: "delivery",
@@ -35,7 +48,7 @@ export default function ServiciosPage() {
       <PageHeader
         eyebrow="Servicios"
         title="Un solo equipo para el software y el marketing de tu negocio"
-        intro="Elegí por dónde arrancar. Muchos clientes empiezan con una web o un sistema chico y después suman la app, las campañas o la automatización."
+        intro="Elegí por dónde arrancar. Después sumás lo que necesites."
       >
         <nav aria-label="Servicios" className="mt-10 flex flex-wrap gap-2">
           <a href="#novarix-erp" className="rounded-full bg-brand-magenta px-4 py-2 text-sm font-semibold text-white hover:bg-[#A915D9]">
@@ -60,16 +73,12 @@ export default function ServiciosPage() {
               <h2 className="mt-4 font-display text-[32px] font-semibold leading-[1.03] tracking-[-0.03em] sm:text-[44px]">
                 Novarix ERP: tu gestión completa, con inteligencia artificial
               </h2>
-              <p className="mt-5 text-[17px] leading-relaxed text-white/75">
-                Además de hacer sistemas a medida, tenemos nuestro propio sistema de gestión. Ventas, stock, compras, cuentas
-                corrientes, caja y facturación electrónica en un solo lugar, con un asistente de IA que conoce tus números.
-              </p>
+              <p className="mt-4 text-lg leading-relaxed text-white/75">Nuestro propio sistema de gestión, con un asistente de IA que conoce tus números.</p>
               <ul className="mt-6 space-y-2.5 text-[15px] text-white/85">
                 {[
-                  "Le preguntás a tu sistema «¿cuánto vendimos esta semana?» y te responde con tus datos",
-                  "Te avisa solo: stock bajo, clientes que pasaron su límite, cobros por vencer",
-                  "Facturación electrónica ARCA, punto de venta, preventa y reparto",
-                  "Lo adaptamos a tu negocio y te acompañamos con soporte",
+                  "Le preguntás y te responde con tus datos",
+                  "Te avisa stock bajo y cobros por vencer",
+                  "Factura electrónica ARCA, caja y reparto",
                 ].map((t) => (
                   <li key={t} className="flex gap-2.5">
                     <Check size={18} className="mt-0.5 shrink-0 text-brand-pink" />
@@ -95,57 +104,52 @@ export default function ServiciosPage() {
       </section>
 
       <div className="container-site space-y-6 pb-8">
-        {SERVICES.map((s, i) => (
-          <section key={s.id} id={s.id} className="scroll-mt-24 overflow-hidden rounded-[28px] border border-line bg-card">
-            <div className="grid lg:grid-cols-[1.15fr_1fr]">
-              <div className="p-7 sm:p-10">
-                <p className="font-display text-sm font-semibold text-muted">0{i + 1}</p>
-                <h2 className="h-display mt-3 text-[30px] leading-[1.05] sm:text-[40px]">{s.title}</h2>
-                <p className="mt-5 text-[17px] leading-relaxed text-ink-2">{s.pitch}</p>
-
-                <div className="mt-8 grid gap-8 sm:grid-cols-2">
-                  <div>
-                    <p className="text-sm font-semibold text-ink">Es para vos si…</p>
-                    <ul className="mt-3 space-y-2 text-[15px] leading-snug text-ink-2">
-                      {s.forWho.map((f) => (
-                        <li key={f} className="border-l-2 border-brand/40 pl-3">
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">Qué incluye</p>
-                    <Bullets items={s.includes} className="mt-3" />
-                  </div>
-                </div>
-
-                {s.examples.length > 0 && (
-                  <div className="mt-8 border-t border-line pt-6">
-                    <p className="text-sm font-semibold text-ink">Mirá cómo lo hicimos</p>
-                    <ul className="mt-3 flex flex-col gap-2">
+        {SERVICES.map((s, i) => {
+          const Icon = SERVICE_ICON[s.id] ?? Layers;
+          return (
+            <section key={s.id} id={s.id} className="reveal scroll-mt-24 overflow-hidden rounded-[28px] bg-card ring-1 ring-line">
+              <div className={`grid lg:grid-cols-2 ${i % 2 ? "lg:[&>*:first-child]:order-2" : ""}`}>
+                <div className="flex flex-col justify-center p-7 sm:p-12">
+                  <span className="flex size-14 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                    <Icon size={28} />
+                  </span>
+                  <h2 className="h-display mt-6 text-[32px] leading-[1.05] sm:text-[42px]">{s.title}</h2>
+                  <p className="mt-3 text-lg leading-relaxed text-ink-2">{s.short}</p>
+                  <ul className="mt-7 flex flex-wrap gap-2">
+                    {s.includes.slice(0, 5).map((t) => (
+                      <li key={t} className="flex items-center gap-1.5 rounded-full bg-[#F7F2FE] px-3 py-1.5 text-sm font-medium text-ink-2">
+                        <Check size={15} className="text-brand" /> {short(t)}
+                      </li>
+                    ))}
+                  </ul>
+                  {s.examples.length > 0 && (
+                    <div className="mt-8 flex flex-wrap items-center gap-2">
+                      <span className="text-sm text-muted">Mirá:</span>
                       {s.examples
                         .filter((e) => projectById(e.projectId))
+                        .slice(0, 3)
                         .map((e) => (
-                          <li key={e.label}>
-                            <Link href={`/trabajo/${e.projectId}/`} className="link-arrow text-[15px]">
-                              {e.label} <ArrowRight size={15} />
-                            </Link>
-                          </li>
+                          <Link
+                            key={e.label}
+                            href={`/trabajo/${e.projectId}/`}
+                            className="inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-sm font-semibold text-brand ring-1 ring-brand/30 hover:bg-brand hover:text-white"
+                          >
+                            {projectById(e.projectId)!.client.split(/ del | y |,/)[0]} <ArrowRight size={14} />
+                          </Link>
                         ))}
-                    </ul>
-                  </div>
-                )}
+                    </div>
+                  )}
+                </div>
+                <div className="flex min-h-[340px] items-center justify-center px-6 py-12" style={{ background: ART_BG[i % ART_BG.length] }}>
+                  <Screen kind={SCREEN_FOR[s.id] ?? "dashboard"} className="w-full max-w-[440px] [&>div]:mx-auto" />
+                </div>
               </div>
-              <div className="flex items-center justify-center px-6 py-12" style={{ background: ART_BG[i % ART_BG.length] }}>
-                <Screen kind={SCREEN_FOR[s.id] ?? "dashboard"} className="w-full max-w-[440px] [&>div]:mx-auto" />
-              </div>
-            </div>
-          </section>
-        ))}
+            </section>
+          );
+        })}
       </div>
 
-      <CtaBand title="¿No sabés por dónde arrancar?" text="Contanos cómo trabajás hoy y te recomendamos qué hacer primero para que se note rápido. La primera reunión no tiene costo." />
+      <CtaBand title="¿No sabés por dónde arrancar?" text="Contanos cómo trabajás hoy y te decimos qué conviene hacer primero." />
     </>
   );
 }
