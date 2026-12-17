@@ -158,7 +158,8 @@ export async function getBrandKit(clientId: string): Promise<BrandKit | null> {
 
 export async function getOpenAlerts(clientId: string): Promise<Alert[]> {
   return query<Alert>(
-    "select * from alerts where client_id = $1 and resolved = false order by created_at desc",
+    // Las alertas de pauta (ads_*) son operativas del equipo: el cliente ve sus reportes.
+    "select * from alerts where client_id = $1 and resolved = false and kind not like 'ads\\_%' order by created_at desc",
     [clientId]
   );
 }

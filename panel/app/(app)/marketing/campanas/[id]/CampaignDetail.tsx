@@ -461,7 +461,6 @@ function BudgetCard({ campaign: c }: { campaign: DetailCampaign }) {
 
 function AutopilotCard({ campaign: c }: { campaign: DetailCampaign }) {
   const router = useRouter();
-  const [on, setOn] = useState(c.autopilot);
   const [max, setMax] = useState(String(c.max_daily_budget));
   const [pct, setPct] = useState(String(c.max_change_pct));
   const [total, setTotal] = useState(c.total_budget ? String(c.total_budget) : "");
@@ -471,10 +470,10 @@ function AutopilotCard({ campaign: c }: { campaign: DetailCampaign }) {
 
   return (
     <Card>
-      <CardTitle>Piloto automático</CardTitle>
+      <CardTitle>Topes de la campaña</CardTitle>
       <p className="mt-1 text-xs text-text-muted">
-        Todos los días a las 9 la IA revisa la campaña: pausa anuncios que rinden mal, mueve el presupuesto de a poco dentro del tope y la frena si llega al gasto total o a la fecha de fin.
-        {c.last_optimized_at ? ` Última revisión: ${dateTime(c.last_optimized_at)}.` : ""}
+        Todos los días a las 9 el panel la frena si llega al gasto total o a la fecha de fin. Las recomendaciones y el piloto automático ahora son por cliente: están en la
+        pestaña Pauta del cliente. Cambiar estos topes lo hace un admin.
       </p>
       <form
         className="mt-3 flex flex-col gap-3"
@@ -482,7 +481,7 @@ function AutopilotCard({ campaign: c }: { campaign: DetailCampaign }) {
           e.preventDefault();
           run(async () => {
             const res = await saveAutopilot(c.id, {
-              autopilot: on,
+              autopilot: false,
               max_daily_budget: parseAmount(max) ?? c.max_daily_budget,
               max_change_pct: Math.round(Number(pct)) || 20,
               total_budget: parseAmount(total),
@@ -493,10 +492,6 @@ function AutopilotCard({ campaign: c }: { campaign: DetailCampaign }) {
           });
         }}
       >
-        <label className="flex items-center gap-2 text-sm font-medium text-text-primary">
-          <input type="checkbox" className="h-4 w-4" checked={on} onChange={(e) => setOn(e.target.checked)} />
-          Que la IA la maneje sola
-        </label>
         <div className="grid grid-cols-2 gap-3">
           <Input label={`Tope diario (${c.currency})`} inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} />
           <Input label="Cambio máx. por vez (%)" inputMode="numeric" value={pct} onChange={(e) => setPct(e.target.value.replace(/\D/g, ""))} />

@@ -246,3 +246,59 @@ Nota: node-postgres devuelve `bigint` como texto (`lib/db.ts` solo convierte `nu
   - La app tiene que pertenecer a un portfolio de la agencia, distinto del de los clientes.
   - Para que conecten clientes que no tienen rol en la app: la app tiene que estar en modo producción, con **Acceso avanzado** aprobado en App Review para cada permiso.
 - **Auditoría:** cada conexión queda en `audit_log` (`meta_connections.oauth_connect`).
+
+## Campañas automáticas en Meta Ads y Google Ads (migración 0040)
+
+**Métricas en vivo, sin guardarlas.** Lo nuevo no guarda métricas ni tiene una sync propia. `lib/adplatforms/` le pide los datos a Meta (Graph API v26.0) y a Google Ads (REST v26) cuando se abre la pantalla. Los normaliza al mismo formato (`types.ts`) y los guarda en un caché de memoria de 10 minutos (`cache.ts`). Los reintentos ante límites de pedidos están en `retry.ts`. La sync de Meta de siempre (`meta_insights_daily`) sigue igual para el orgánico y las campañas anteriores. En la base solo queda lo propio del panel: `ad_accounts`, los borradores e IDs externos (`ad_campaigns.draft`/`external`), `ad_recommendations`, `ad_analyses`, `ads_client_settings`, `ads_global_settings` y `audit_log`.
+
+**Conexión de las cuentas:**
+- Meta reutiliza "Conectar con Facebook" (token cifrado en `meta_connections`). La pestaña Pauta muestra si el token tiene lectura (`ads_read`) y escritura (`ads_management`), y cuándo vence. Avisa desde 10 días antes; la alerta `token_expiring` sigue avisando 7 días antes.
+- Google usa la MCC de Novarix (`GOOGLE_ADS_*`), y cada cliente es un customer id debajo de la MCC.
+- Ningún token llega al navegador ni a los logs.
+
+**Flujo:**
+1. Ficha de marca (Marketing → "Kit y ficha de marca").
+2. `/marketing/campanas/nueva`: la IA (zod + salida estructurada) arma el borrador. En Meta son campaña → públicos → anuncios con 3 variantes. En Google, Búsqueda con anuncios adaptables, palabras clave, negativas y extensiones. Los largos se validan en código (`lib/ads/draft.ts`).
+3. El equipo edita el borrador.
+4. "Crear en plataforma" (job `ads-build`) crea todo **en pausa** y guarda cada ID apenas lo crea. Así, un reintento nunca duplica nada.
+   - Meta: `lib/ads/createMeta.ts`. Las imágenes y los videos de la Biblioteca se suben una sola vez por cuenta (`ad_creative_uploads`).
+   - Google: `lib/ads/createGoogle.ts`, con un solo `googleAds:mutate` atómico.
+5. Activar es solo para el admin (`ads.activate`), con una confirmación que muestra el gasto total máximo.
+
+**Optimizador (`lib/ads/optimizer/`):**
+- Las reglas fijas (`rules.ts`) corren sobre 3, 7 y 14 días en vivo (`collect.ts`) y proponen:
+  - pausar anuncios con CTR bajo o sin resultados (nunca el último activo de un conjunto);
+  - subir o bajar presupuestos según el costo por resultado o el ROAS;
+  - rotar los creativos con frecuencia mayor a 3;
+  - agregar negativas en Google;
+  - pausar todo si se alcanzó el tope mensual.
+- Claude solo explica cada recomendación (`analyze.ts`), nunca decide.
+- `apply.ts` vuelve a leer el valor en vivo antes de aplicar. Si cambió desde el análisis, la recomendación vence.
+- Las alertas `ads_*` (`alerts.ts`) cubren gasto anormal, anuncios rechazados, el tope mensual (85% y 100%) y caídas de resultados. No se muestran en el portal.
+
+**Piloto automático:**
+- Es por cliente y viene apagado. Lo prende solo `ads.autopilot` (admin) y exige cargar el presupuesto mensual.
+- Los límites están en `guardrails.ts`:
+  - solo pausa o cambia presupuestos;
+  - solo toca campañas creadas desde el panel;
+  - cambia como máximo ±`max_change_pct` por día y un cambio por objetivo cada 24 h;
+  - nunca proyecta pasarse del presupuesto mensual.
+- Hay un apagado de emergencia por cliente (cualquiera de pauta puede apagarlo) y uno global (`ads_global_settings`).
+- Cada cambio se avisa al equipo.
+
+**Auditoría:** toda escritura en Meta o Google pasa por `applyAdChange()` (`lib/adplatforms/changes.ts`). Queda en `audit_log` como `ads.<plataforma>.<acción>`, con quién la hizo (persona, recomendación, piloto o creación), el valor anterior y el nuevo, y el error si falló.
+
+**Jobs (pg-boss, America/Argentina/Mendoza):**
+
+| Job | Horario | Qué hace |
+| --- | --- | --- |
+| `ads-autopilot-daily` | 9:00 | Topes duros: fecha de fin y presupuesto total, en las campañas viejas y en las nuevas |
+| `ads-analyze-daily` | 9:30 | Recomendaciones, alertas y piloto automático |
+| `ads-weekly-report` | lunes 8:00 | Reporte semanal con IA en `metrics_reports` (`kind = 'weekly'`), compartido en el portal si así está configurado |
+
+**PDF:** `/api/files/metrics-reports/[id]/pdf`, generado con pdf-lib (`lib/meta/reportPdf.ts`). El equipo descarga los reportes de sus clientes. El cliente descarga solo los suyos, y solo los que están compartidos.
+
+**Permisos:**
+- `ads.manage` (marketing, solo sus clientes; también marketing_admin y admin): vincular cuentas, generar y editar borradores, crear en pausa, pausar, analizar, y aprobar recomendaciones que no son de presupuesto.
+- `ads.activate` (admin): activar, reanudar y cambiar presupuestos.
+- `ads.autopilot` (admin): configurar el piloto y el tope mensual.

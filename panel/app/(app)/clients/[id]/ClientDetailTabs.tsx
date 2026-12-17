@@ -73,6 +73,8 @@ import type {
 } from "./page";
 import { MarketingTab } from "./MarketingTab";
 import { MetricsTab } from "./MetricsTab";
+import { AdsTab } from "./_ads/AdsTab";
+import type { AdsTabData } from "@/lib/ads/tabData";
 import type { SocialOverviewData } from "@/lib/meta/social";
 import type { MetricsReportListItem } from "@/lib/meta/reportSchema";
 import { SystemsTab } from "./SystemsTab";
@@ -735,7 +737,9 @@ export function ClientDetailTabs({
   credentials = null,
   allPlans = [],
   metaOAuthEnabled,
+  adsData = null,
 }: {
+  adsData?: AdsTabData | null;
   allPlans?: PlanSummary[];
   credentials?: CredentialRow[] | null;
   initialTab?: string;
@@ -870,6 +874,22 @@ export function ClientDetailTabs({
       />
     ),
   });
+
+  if (adsData) {
+    tabs.push({
+      id: "pauta",
+      label: "Pauta",
+      content: (
+        <AdsTab
+          clientId={client.id}
+          data={adsData}
+          canManage={can(access.profile, "ads.manage")}
+          canActivate={can(access.profile, "ads.activate")}
+          canAutopilot={can(access.profile, "ads.autopilot")}
+        />
+      ),
+    });
+  }
 
   if (full) {
     tabs.push({

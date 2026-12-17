@@ -25,6 +25,7 @@ import type {
   TechAsset,
 } from "@/lib/types/domain";
 import { ClientDetailTabs } from "./ClientDetailTabs";
+import { loadAdsTabData } from "@/lib/ads/tabData";
 import { isMetaOAuthConfigured } from "@/lib/meta/oauth";
 import { getSocialOverview } from "@/lib/meta/social";
 import { listMetricsReports } from "@/lib/meta/report";
@@ -323,6 +324,7 @@ export default async function ClientDetailPage({
       canDelete={can(access.profile, "clients.delete")}
       credentials={can(access.profile, "credentials.view") ? await listClientCredentials(params.id) : null}
       metaOAuthEnabled={isMetaOAuthConfigured()}
+      adsData={can(access.profile, "ads.manage") ? await loadAdsTabData(params.id) : null}
     />
   );
 }

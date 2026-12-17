@@ -5,7 +5,17 @@ import { useTransition } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Select } from "@/components/ui/Select";
 
-export function ClientPicker({ clients, selected }: { clients: { id: string; name: string; has_ads: boolean }[]; selected: string | null }) {
+export function ClientPicker({
+  clients,
+  selected,
+  basePath = "/marketing/campanas/promocionar",
+  missingLabel = " (sin cuenta publicitaria)",
+}: {
+  clients: { id: string; name: string; has_ads: boolean }[];
+  selected: string | null;
+  basePath?: string;
+  missingLabel?: string;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -14,13 +24,13 @@ export function ClientPicker({ clients, selected }: { clients: { id: string; nam
         <Select
           label="Cliente"
           value={selected ?? ""}
-          onChange={(e) => start(() => router.push(e.target.value ? `/marketing/campanas/nueva?cliente=${e.target.value}` : "/marketing/campanas/nueva"))}
+          onChange={(e) => start(() => router.push(e.target.value ? `${basePath}?cliente=${e.target.value}` : basePath))}
         >
           <option value="">Elegí un cliente…</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
-              {c.has_ads ? "" : " (sin cuenta publicitaria)"}
+              {c.has_ads ? "" : missingLabel}
             </option>
           ))}
         </Select>

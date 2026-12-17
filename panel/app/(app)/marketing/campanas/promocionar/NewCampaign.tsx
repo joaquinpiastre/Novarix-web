@@ -350,7 +350,6 @@ function OptionCard({
   const [budget, setBudget] = useState(String(option.daily_budget));
   const [days, setDays] = useState(String(option.duration_days));
   const [maxBudget, setMaxBudget] = useState(String(Math.round(option.daily_budget * 1.5)));
-  const [autopilot, setAutopilot] = useState(true);
   const [greeting, setGreeting] = useState(option.whatsapp_greeting);
   const [link, setLink] = useState(option.link_url);
   const [error, setError] = useState<string | null>(null);
@@ -372,7 +371,7 @@ function OptionCard({
         daily_budget: daily,
         duration_days: nDays,
         max_daily_budget: max,
-        autopilot,
+        autopilot: false,
         whatsapp_greeting: greeting,
         link_url: link,
       });
@@ -450,20 +449,9 @@ function OptionCard({
         {daily < minDailyBudget && <span className="text-danger"> · el mínimo diario es {formatMoney(minDailyBudget, currency)}</span>}
       </p>
 
-      <div className="rounded-xl border border-border p-3">
-        <label className="flex items-center gap-2 text-sm font-medium text-text-primary">
-          <input type="checkbox" checked={autopilot} onChange={(e) => setAutopilot(e.target.checked)} className="h-4 w-4" />
-          Piloto automático
-        </label>
-        <p className="mt-1 text-xs text-text-muted">
-          Una vez activa, la IA la revisa todos los días: pausa los anuncios que rinden mal y sube o baja el presupuesto (de a poco) sin pasarse del tope. Cada cambio queda registrado y te avisa.
-        </p>
-        {autopilot && (
-          <div className="mt-3 max-w-[220px]">
-            <Input label={`Tope diario que puede usar (${currency})`} inputMode="decimal" value={maxBudget} onChange={(e) => setMaxBudget(e.target.value)} />
-          </div>
-        )}
-      </div>
+      <p className="rounded-xl border border-border p-3 text-xs text-text-muted">
+        Una vez creada, un admin la activa. Las recomendaciones diarias y el piloto automático (opcional, por cliente) están en la pestaña Pauta del cliente.
+      </p>
 
       {error && <p className="text-sm text-danger">{error}</p>}
       <Button type="button" onClick={create} disabled={pending || !canCreate || daily <= 0}>

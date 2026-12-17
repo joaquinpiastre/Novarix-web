@@ -41,9 +41,16 @@ export type Permission =
   // Accesos (usuarios y contraseñas) de las cuentas de cada cliente.
   // marketing: solo de sus clientes asignados (requireClientAccess).
   | "credentials.view"
-  // Campañas de Meta Ads armadas y manejadas por la IA (/marketing/campanas).
-  // Gastan plata real del cliente: solo admin y marketing_admin.
-  | "ads.manage";
+  // Campañas de Meta Ads y Google Ads (/marketing/campanas, pestaña Pauta):
+  // vincular cuentas, generar borradores con IA, editarlos, crearlos EN PAUSA
+  // en la plataforma, pausar, analizar y aprobar recomendaciones que no suben
+  // el gasto. `marketing` solo sobre los clientes de su client_team.
+  | "ads.manage"
+  // Lo que empieza a gastar o gasta mas: activar/reanudar campañas, subir o
+  // cambiar presupuestos. Solo admin.
+  | "ads.activate"
+  // Configurar el piloto automatico (por cliente y el apagado de emergencia global). Solo admin.
+  | "ads.autopilot";
 
 // Lista explícita de todos los permisos que existen. Se usa en los tests
 // para verificar que ninguno quede sin un caso que lo ejercite (ver
@@ -73,6 +80,8 @@ export const ALL_PERMISSIONS: Permission[] = [
   "clients.delete",
   "credentials.view",
   "ads.manage",
+  "ads.activate",
+  "ads.autopilot",
 ];
 
 const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
@@ -100,6 +109,8 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
     "clients.delete",
     "credentials.view",
     "ads.manage",
+    "ads.activate",
+    "ads.autopilot",
   ],
   // Ve y gestiona clientes/servicios/equipo y metricas de marketing de TODOS
   // los clientes, pero no sueldos, no cobros de software, no gestion de
@@ -126,7 +137,7 @@ const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   // scopeTicketsFor), por eso no tiene tickets.manage_all.
   programmer: ["systems.manage"],
   // Solo Radar/ideas, y solo sobre los clientes donde esta en client_team.
-  marketing: ["trends.use", "library.use", "credentials.view"],
+  marketing: ["trends.use", "library.use", "credentials.view", "ads.manage"],
   // No tiene ningun permiso interno -- su acceso es exclusivamente al
   // portal (/portal), gateado por requireClient(), no por esta matriz.
   client: [],

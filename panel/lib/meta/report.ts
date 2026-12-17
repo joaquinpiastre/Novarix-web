@@ -7,6 +7,10 @@ import { recordAiUsage, type UsageContext } from "@/lib/usage/record";
 import { getSocialOverview, type SocialAccountSummary } from "./social";
 import { periodRange, periodText, type MetricsPeriod } from "./periods";
 import { metricsReportSchema, type MetricsReportListItem, type MetricsReportRow } from "./reportSchema";
+import { listClientAdAccounts } from "@/lib/adplatforms/accounts";
+import { getClientAdsDashboard } from "@/lib/adplatforms/dashboard";
+import { PLATFORM_LABELS, sumMetrics, type AdsDashboard, type NormalizedMetrics } from "@/lib/adplatforms/types";
+import { log } from "@/lib/log";
 
 // Reporte de métricas con IA: junta los números del período (pauta +
 // Facebook/Instagram orgánico + posts) contra el período anterior, con los
@@ -75,9 +79,84 @@ function organicKpis(a: SocialAccountSummary | undefined) {
   };
 }
 
+function liveKpis(m: NormalizedMetrics) {
+  const results = m.conversions + (m.messages ?? 0);
+  return {
+    inversion: Math.round(m.spend),
+    impresiones: m.impressions,
+    alcance: m.reach,
+    clics: m.clicks,
+    ctr_pct: m.ctr,
+    cpc: m.cpc,
+    cpm: m.cpm,
+    conversiones: m.conversions,
+    conversaciones_whatsapp: m.messages,
+    resultados_totales: results,
+    costo_por_resultado: div(m.spend, results),
+    valor_conversiones: Math.round(m.conversionValue),
+    roas: m.roas,
+    frecuencia: m.frequency,
+  };
+}
+
+/** Pauta en vivo de las cuentas vinculadas (Meta y Google), en el formato del reporte. null si no hay cuentas o no respondieron. */
+async function livePauta(clientId: string, from: string, to: string) {
+  const accounts = await listClientAdAccounts(clientId);
+  if (accounts.length === 0) return null;
+  let dash: AdsDashboard;
+  try {
+    dash = await getClientAdsDashboard(clientId, from, to);
+  } catch (err) {
+    log.warn("metrics report: live ads failed", { clientId, err: String(err) });
+    return null;
+  }
+  if (dash.blocks.length === 0) return null;
+  const now = liveKpis(sumMetrics(dash.blocks.map((b) => b.current)));
+  const before = liveKpis(sumMetrics(dash.blocks.map((b) => b.previous ?? b.current)));
+  if (now.inversion === 0 && now.impresiones === 0 && before.inversion === 0) return null;
+  return {
+    fuente: "Meta Ads y Google Ads, consultado en vivo",
+    periodo: now,
+    periodo_anterior: before,
+    variacion_pct: {
+      inversion: pct(now.inversion, before.inversion),
+      resultados_totales: pct(now.resultados_totales, before.resultados_totales),
+      costo_por_resultado: pct(now.costo_por_resultado, before.costo_por_resultado),
+      ctr_pct: pct(now.ctr_pct, before.ctr_pct),
+      cpc: pct(now.cpc, before.cpc),
+    },
+    plataformas: dash.blocks.map((b) => ({
+      plataforma: PLATFORM_LABELS[b.platform],
+      cuenta: b.accountName,
+      moneda: b.currency,
+      periodo: liveKpis(b.current),
+      periodo_anterior: b.previous ? liveKpis(b.previous) : null,
+    })),
+    campanas: dash.blocks
+      .flatMap((b) => b.campaigns.map((c) => ({ ...c, plataforma: PLATFORM_LABELS[b.platform] })))
+      .filter((c) => c.metrics.spend > 0 || c.metrics.impressions > 0)
+      .sort((a, b) => b.metrics.spend - a.metrics.spend)
+      .slice(0, 12)
+      .map((c) => {
+        const results = c.metrics.conversions + (c.metrics.messages ?? 0);
+        return {
+          nombre: c.name,
+          plataforma: c.plataforma,
+          inversion: Math.round(c.metrics.spend),
+          resultados: results,
+          costo_por_resultado: div(c.metrics.spend, results),
+          ctr_pct: c.metrics.ctr,
+          cpc: c.metrics.cpc,
+        };
+      }),
+    anuncios_rechazados: dash.blocks.flatMap((b) => b.rejections.map((x) => ({ plataforma: PLATFORM_LABELS[b.platform], anuncio: x.adName, motivo: x.reason }))).slice(0, 10),
+  };
+}
+
 /** Todo lo que se le pasa a la IA. Se guarda con el reporte para poder auditarlo. */
 export async function buildMetricsSnapshot(clientId: string, period: MetricsPeriod) {
   const r = periodRange(period);
+  const live = await livePauta(clientId, r.from, r.to);
   const [ads, adsPrev, campaigns, weekly, social, socialPrev, posts] = await Promise.all([
     adsTotals(clientId, r.from, r.to),
     adsTotals(clientId, r.prevFrom, r.prevTo),
@@ -124,7 +203,7 @@ export async function buildMetricsSnapshot(clientId: string, period: MetricsPeri
 
   const adsNow = adsKpis(ads);
   const adsBefore = adsKpis(adsPrev);
-  const hasAds = ads.spend > 0 || ads.impressions > 0;
+  const hasAds = Boolean(live) || ads.spend > 0 || ads.impressions > 0;
   const accounts = social.accounts.map((a) => {
     const now = organicKpis(a);
     const before = organicKpis(socialPrev.accounts.find((p) => p.assetId === a.assetId));
@@ -150,7 +229,10 @@ export async function buildMetricsSnapshot(clientId: string, period: MetricsPeri
   return {
     period: { key: period, label: r.label, from: r.from, to: r.to, previous_from: r.prevFrom, previous_to: r.prevTo, days },
     hasData: hasAds || hasOrganic || posts.length > 0,
-    pauta: hasAds
+    // Con cuentas vinculadas, la pauta sale en vivo de Meta y Google; si no, de lo sincronizado de Meta.
+    pauta: live
+      ? live
+      : hasAds
       ? {
           periodo: adsNow,
           periodo_anterior: adsBefore,
@@ -200,8 +282,8 @@ export async function buildMetricsSnapshot(clientId: string, period: MetricsPeri
 export type MetricsSnapshot = Awaited<ReturnType<typeof buildMetricsSnapshot>>;
 
 const SYSTEM_PROMPT =
-  "Sos analista de performance digital de Novarix, una agencia de marketing de Mendoza, Argentina. Analizás los resultados de Meta de un cliente " +
-  "(pauta paga y Facebook/Instagram orgánico) y explicás qué pasó y qué hacer para mejorar.\n" +
+  "Sos analista de performance digital de Novarix, una agencia de marketing de Mendoza, Argentina. Analizás los resultados de un cliente " +
+  "(pauta paga en Meta Ads y Google Ads, y Facebook/Instagram orgánico) y explicás qué pasó y qué hacer para mejorar.\n" +
   "- Escribí en español rioplatense, claro para el dueño de un negocio. Si usás una sigla (CTR, CPC, CPM, ROAS), explicala la primera vez entre paréntesis.\n" +
   "- Usá solo los números que vienen en los datos; ya están calculados. No inventes cifras ni benchmarks exactos. Si un dato falta o es poco, decilo.\n" +
   "- Separá pauta de orgánico. Compará siempre contra el período anterior y mencioná la variación.\n" +
@@ -212,8 +294,9 @@ const SYSTEM_PROMPT =
 export async function generateMetricsReport(
   clientId: string,
   period: MetricsPeriod,
-  usage: UsageContext & { profileId: string },
-  teamPrompt = ""
+  usage: UsageContext & { profileId: string | null },
+  teamPrompt = "",
+  opts: { kind?: "manual" | "weekly"; share?: boolean } = {}
 ): Promise<{ id?: string; error?: string }> {
   const snapshot = await buildMetricsSnapshot(clientId, period);
   if (!snapshot.hasData) {
@@ -250,9 +333,22 @@ export async function generateMetricsReport(
 
   const report = response.parsed_output;
   const row = await queryOne<{ id: string }>(
-    `insert into metrics_reports (client_id, period_key, period_from, period_to, title, report, inputs, team_prompt, model, created_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
-    [clientId, period, snapshot.period.from, snapshot.period.to, report.title, JSON.stringify(report), JSON.stringify(data), prompt || null, AI_MODEL, usage.profileId]
+    `insert into metrics_reports (client_id, period_key, period_from, period_to, title, report, inputs, team_prompt, model, created_by, kind, shared_with_client, shared_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, case when $12 then now() else null end) returning id`,
+    [
+      clientId,
+      period,
+      snapshot.period.from,
+      snapshot.period.to,
+      report.title,
+      JSON.stringify(report),
+      JSON.stringify(data),
+      prompt || null,
+      AI_MODEL,
+      usage.profileId,
+      opts.kind ?? "manual",
+      opts.share ?? false,
+    ]
   );
   return { id: row!.id };
 }

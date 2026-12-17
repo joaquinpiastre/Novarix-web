@@ -58,10 +58,11 @@ describe("navLinksFor", () => {
     ]);
   });
 
-  it("marketing ve clientes, su calendario y el Radar/ideas (filtrado a sus clientes), sin asistente ni cobros/pagos de otros", () => {
+  it("marketing ve clientes, campañas, su calendario y el Radar/ideas (filtrado a sus clientes), sin asistente ni cobros/pagos de otros", () => {
     expect(hrefs(profile("marketing"))).toEqual([
       "/dashboard",
       "/clients",
+      "/marketing/campanas",
       "/calendar",
       "/marketing/biblioteca",
       "/marketing/radar",

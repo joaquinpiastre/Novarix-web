@@ -20,8 +20,18 @@ export async function buildClientContext(clientId: string, opts: ClientContextOp
       "select name, industry, city, website from clients where id = $1",
       [clientId]
     ),
-    queryOne<{ tone_of_voice: string | null; color_palette: string | null; fonts: string | null }>(
-      "select tone_of_voice, color_palette, fonts from brand_kits where client_id = $1",
+    queryOne<{
+      tone_of_voice: string | null;
+      color_palette: string | null;
+      fonts: string | null;
+      ideal_audience: string | null;
+      star_products: string | null;
+      differentiators: string | null;
+      banned_words: string[] | null;
+      historical_results: string | null;
+    }>(
+      `select tone_of_voice, color_palette, fonts, ideal_audience, star_products, differentiators, banned_words, historical_results
+       from brand_kits where client_id = $1`,
       [clientId]
     ),
     queryOne<{
@@ -46,6 +56,11 @@ export async function buildClientContext(clientId: string, opts: ClientContextOp
     client?.website ? `Web: ${client.website}` : null,
     kit?.tone_of_voice ? `Tono de voz de la marca: ${kit.tone_of_voice}` : null,
     kit?.color_palette ? `Colores de marca: ${kit.color_palette}` : null,
+    kit?.ideal_audience ? `Público ideal: ${kit.ideal_audience}` : null,
+    kit?.star_products ? `Productos o servicios estrella: ${kit.star_products}` : null,
+    kit?.differentiators ? `Diferenciales: ${kit.differentiators}` : null,
+    kit?.banned_words?.length ? `Palabras prohibidas (nunca usarlas en textos): ${kit.banned_words.join(", ")}` : null,
+    kit?.historical_results ? `Resultados históricos de pauta: ${kit.historical_results}` : null,
     plan?.objectives ? `Objetivos del plan vigente: ${plan.objectives}` : null,
     plan?.target_audience ? `Público objetivo: ${plan.target_audience}` : null,
     plan?.value_proposition ? `Propuesta de valor: ${plan.value_proposition}` : null,

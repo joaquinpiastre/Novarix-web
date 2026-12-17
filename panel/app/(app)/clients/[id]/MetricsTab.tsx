@@ -337,15 +337,12 @@ export function MetricsTab({
   return (
     <div className="flex flex-col gap-5">
       <ConnectStatusBanner />
-      {canManageAds && assets.some((a) => a.asset_type === "ad_account") && (
+      {canManageAds && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-accent/30 bg-accent/5 px-4 py-3 text-sm">
-          <span className="text-text-primary">Armá una campaña de Meta Ads con IA para este cliente.</span>
+          <span className="text-text-primary">Pauta en vivo de Meta Ads y Google Ads, campañas con IA, recomendaciones y piloto automático.</span>
           <span className="flex gap-3">
-            <Link href={`/marketing/campanas?cliente=${clientId}`} className="text-text-muted hover:text-text-primary">
-              Ver campañas
-            </Link>
-            <Link href={`/marketing/campanas/nueva?cliente=${clientId}`} className="font-medium text-accent hover:underline">
-              Nueva campaña con IA
+            <Link href={`/clients/${clientId}?tab=pauta`} className="font-medium text-accent hover:underline">
+              Ir a la pestaña Pauta
             </Link>
           </span>
         </div>

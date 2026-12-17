@@ -568,7 +568,8 @@ function BrandKitCard({ clientId, brandKit }: { clientId: string; brandKit: Bran
 
   return (
     <Card>
-      <CardTitle>Kit de marca</CardTitle>
+      <CardTitle>Kit y ficha de marca</CardTitle>
+      <p className="mt-1 text-xs text-text-muted">La IA usa esta ficha siempre: campañas, reportes, ideas y contenido. El rubro se carga en Resumen.</p>
       <form action={formAction} className="mt-4 grid gap-4 sm:grid-cols-2">
         <input type="hidden" name="client_id" value={clientId} />
         <Input label="Logo (link)" name="logo_url" defaultValue={brandKit?.logo_url ?? ""} />
@@ -592,6 +593,25 @@ function BrandKitCard({ clientId, brandKit }: { clientId: string; brandKit: Bran
           label="Referencias (link)"
           name="references_url"
           defaultValue={brandKit?.references_url ?? ""}
+        />
+        <div className="sm:col-span-2">
+          <Textarea label="Público ideal" name="ideal_audience" rows={2} placeholder="Ej: mujeres de 28 a 50 de San Rafael que remodelan su casa" defaultValue={brandKit?.ideal_audience ?? ""} />
+        </div>
+        <Textarea label="Productos o servicios estrella" name="star_products" rows={2} defaultValue={brandKit?.star_products ?? ""} />
+        <Textarea label="Diferenciales" name="differentiators" rows={2} placeholder="Ej: entrega en 48 h, 12 cuotas sin interés" defaultValue={brandKit?.differentiators ?? ""} />
+        <Textarea
+          label="Palabras prohibidas (separadas por coma)"
+          name="banned_words"
+          rows={2}
+          placeholder="Ej: barato, oferta imperdible"
+          defaultValue={(brandKit?.banned_words ?? []).join(", ")}
+        />
+        <Textarea
+          label="Resultados históricos de pauta"
+          name="historical_results"
+          rows={2}
+          placeholder="Ej: WhatsApp a $700 por conversación en 2025; búsqueda en Google con CPA de $3.000"
+          defaultValue={brandKit?.historical_results ?? ""}
         />
         {state.error && <p className="text-sm text-danger sm:col-span-2">{state.error}</p>}
         <div className="sm:col-span-2">

@@ -194,6 +194,11 @@ export interface BrandKit {
   tone_of_voice: string | null;
   references_url: string | null;
   canva_url: string | null;
+  ideal_audience: string | null;
+  star_products: string | null;
+  differentiators: string | null;
+  banned_words: string[];
+  historical_results: string | null;
   updated_at: string;
 }
 

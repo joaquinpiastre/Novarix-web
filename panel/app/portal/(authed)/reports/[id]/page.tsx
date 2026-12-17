@@ -26,7 +26,7 @@ export default async function PortalMetricsReportPage({ params }: { params: { id
         <Link href="/portal/reports" className="inline-flex items-center gap-1.5 text-sm text-text-muted hover:text-text-primary">
           <ArrowLeft className="h-4 w-4" /> Reportes
         </Link>
-        <PrintButton />
+        <PrintButton reportId={report.id} />
       </div>
       <MetricsReportView report={report.report} periodFrom={report.period_from} periodTo={report.period_to} clientName={client.name} />
     </div>

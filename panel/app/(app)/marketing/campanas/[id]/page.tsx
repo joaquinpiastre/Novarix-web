@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requirePermission } from "@/lib/auth/requirePermission";
+import { requireClientAccess } from "@/lib/auth/requireClientAccess";
+import { can } from "@/lib/auth/permissions";
+import { getV2Campaign } from "@/lib/ads/campaigns";
+import { V2Campaign, type V2Event } from "./V2Campaign";
 import { query, queryOne } from "@/lib/db";
 import type { AdCampaignStatus, AdObjective, AdSource, CampaignStats, ProposalOption } from "@/lib/ads/schema";
 import { CampaignDetail, type DetailAd, type DetailCampaign, type DetailEvent, type DailyPoint } from "./CampaignDetail";
@@ -9,8 +13,51 @@ import { CampaignDetail, type DetailAd, type DetailCampaign, type DetailEvent, t
 export const dynamic = "force-dynamic";
 
 export default async function AdCampaignPage({ params }: { params: { id: string } }) {
-  await requirePermission("ads.manage");
+  const { profile } = await requirePermission("ads.manage");
   if (!/^[0-9a-f-]{36}$/i.test(params.id)) notFound();
+
+  // Campañas nuevas (Meta o Google, con borrador editable).
+  const v2 = await getV2Campaign(params.id);
+  if (v2) {
+    await requireClientAccess(v2.client_id);
+    const [client, account, events, brand] = await Promise.all([
+      queryOne<{ name: string }>("select name from clients where id = $1", [v2.client_id]),
+      v2.ad_account_id ? queryOne<{ name: string | null }>("select name from ad_accounts where id = $1", [v2.ad_account_id]) : Promise.resolve(null),
+      query<V2Event>(
+        `select e.id, e.kind, e.message, e.created_at::text, p.full_name as actor_name
+         from ad_campaign_events e left join profiles p on p.id = e.actor_id
+         where e.ad_campaign_id = $1 order by e.created_at desc limit 100`,
+        [v2.id]
+      ),
+      queryOne<{ banned_words: string[] | null }>("select banned_words from brand_kits where client_id = $1", [v2.client_id]),
+    ]);
+    return (
+      <div className="flex flex-col gap-6">
+        <Link href="/marketing/campanas" className="flex items-center gap-1 text-sm text-text-muted hover:text-text-primary">
+          <ArrowLeft className="h-4 w-4" /> Campañas
+        </Link>
+        <V2Campaign
+          key={v2.status}
+          campaign={{
+            id: v2.id,
+            client_id: v2.client_id,
+            client_name: client?.name ?? "",
+            platform: v2.platform,
+            status: v2.status,
+            draft: v2.draft,
+            currency: v2.currency,
+            progress: v2.progress,
+            last_error: v2.last_error,
+            account_name: account?.name ?? null,
+            external_campaign_id: v2.external.campaign_id ?? null,
+          }}
+          events={events}
+          bannedWords={brand?.banned_words ?? []}
+          canActivate={can(profile, "ads.activate")}
+        />
+      </div>
+    );
+  }
 
   const c = await queryOne<{
     id: string;
@@ -48,6 +95,7 @@ export default async function AdCampaignPage({ params }: { params: { id: string 
     [params.id]
   );
   if (!c) notFound();
+  await requireClientAccess(c.client_id);
 
   const [ads, events, daily] = await Promise.all([
     query<DetailAd & { source: AdSource }>(

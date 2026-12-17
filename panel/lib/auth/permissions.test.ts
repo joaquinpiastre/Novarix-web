@@ -64,7 +64,9 @@ const MATRIX: Record<Permission, Row> = {
   "library.use": { admin: true, programmer: false, marketing: true, marketing_admin: true, client: false },
   "clients.delete": { admin: true, programmer: false, marketing: false, marketing_admin: false, client: false },
   "credentials.view": { admin: true, programmer: false, marketing: true, marketing_admin: true, client: false },
-  "ads.manage": { admin: true, programmer: false, marketing: false, marketing_admin: true, client: false },
+  "ads.manage": { admin: true, programmer: false, marketing: true, marketing_admin: true, client: false },
+  "ads.activate": { admin: true, programmer: false, marketing: false, marketing_admin: false, client: false },
+  "ads.autopilot": { admin: true, programmer: false, marketing: false, marketing_admin: false, client: false },
 };
 
 describe("can() — matriz rol x permiso (sin resource)", () => {

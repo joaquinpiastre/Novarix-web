@@ -82,8 +82,20 @@ export interface TargetingResult {
   notes: string[];
 }
 
+export interface AudienceInput {
+  cities: { name: string; radius_km: number }[];
+  age_min: number;
+  age_max: number;
+  gender: "all" | "men" | "women";
+  interests: string[];
+}
+
 export async function buildTargeting(spec: ProposalOption, token: string, country = "AR"): Promise<TargetingResult> {
-  const a = spec.audience;
+  return buildAudienceTargeting(spec.audience, token, country);
+}
+
+/** Público de Meta (ciudades con radio, edad, género, intereses) a partir de nombres legibles. */
+export async function buildAudienceTargeting(a: AudienceInput, token: string, country = "AR"): Promise<TargetingResult> {
   const notes: string[] = [];
 
   const cities: { key: string; radius: number; distance_unit: "kilometer" }[] = [];
@@ -152,7 +164,7 @@ async function uploadLibraryVideo(c: AdCampaignRow, ad: AdRow, setup: AdSetup): 
   return res.id;
 }
 
-async function waitForVideo(videoId: string, token: string, maxWaitMs = 10 * 60_000): Promise<void> {
+export async function waitForVideo(videoId: string, token: string, maxWaitMs = 10 * 60_000): Promise<void> {
   const started = Date.now();
   while (Date.now() - started < maxWaitMs) {
     const v = await metaGet<{ status?: { video_status?: string; processing_progress?: number } }>(videoId, token, { fields: "status" });
@@ -169,15 +181,15 @@ async function waitForVideo(videoId: string, token: string, maxWaitMs = 10 * 60_
  * Meta y se sube a la cuenta como imagen (image_hash): la documentacion
  * pide no usar URLs del CDN de Facebook en image_url.
  */
-async function videoThumbnailHash(videoId: string, setup: AdSetup): Promise<string | null> {
-  const res = await metaGet<{ data: { uri: string; is_preferred?: boolean }[] }>(`${videoId}/thumbnails`, setup.token).catch(() => ({ data: [] }));
+export async function videoThumbnailHash(videoId: string, adAccountId: string, token: string): Promise<string | null> {
+  const res = await metaGet<{ data: { uri: string; is_preferred?: boolean }[] }>(`${videoId}/thumbnails`, token).catch(() => ({ data: [] }));
   const uri = (res.data.find((t) => t.is_preferred) ?? res.data[0])?.uri;
   if (!uri) return null;
   try {
     const img = await fetch(uri);
     if (!img.ok) return null;
     const bytes = Buffer.from(await img.arrayBuffer()).toString("base64");
-    const up = await metaPost<{ images?: Record<string, { hash: string }> }>(`act_${setup.adAccount.id}/adimages`, setup.token, { bytes });
+    const up = await metaPost<{ images?: Record<string, { hash: string }> }>(`act_${adAccountId}/adimages`, token, { bytes });
     return Object.values(up.images ?? {})[0]?.hash ?? null;
   } catch (err) {
     log.warn("ads: thumbnail upload failed", { videoId, err: metaErrorText(err) });
@@ -207,7 +219,7 @@ async function createCreative(c: AdCampaignRow, ad: AdRow, setup: AdSetup): Prom
     const videoId = await uploadLibraryVideo(c, ad, setup);
     await progress(c.id, "Procesando el video en Meta");
     await waitForVideo(videoId, setup.token);
-    const thumbHash = await videoThumbnailHash(videoId, setup);
+    const thumbHash = await videoThumbnailHash(videoId, setup.adAccount.id, setup.token);
     if (!thumbHash) throw new Error("No se pudo sacar la miniatura del video. Tocá Reintentar en unos minutos.");
     params = {
       name,

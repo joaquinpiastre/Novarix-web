@@ -242,13 +242,30 @@ export async function saveBrandKit(
   const tone_of_voice = String(formData.get("tone_of_voice") ?? "").trim() || null;
   const references_url = String(formData.get("references_url") ?? "").trim() || null;
   const canva_url = String(formData.get("canva_url") ?? "").trim() || null;
+  // Ficha de marca para la IA (campañas, reportes, contenido).
+  const text = (name: string, max = 3000) => String(formData.get(name) ?? "").trim().slice(0, max) || null;
+  const ideal_audience = text("ideal_audience");
+  const star_products = text("star_products");
+  const differentiators = text("differentiators");
+  const historical_results = text("historical_results");
+  const banned_words = Array.from(
+    new Set(
+      String(formData.get("banned_words") ?? "")
+        .split(/[,\n]/)
+        .map((w) => w.trim())
+        .filter((w) => w.length > 0 && w.length <= 60)
+    )
+  ).slice(0, 100);
 
   await query(
-    `insert into brand_kits (client_id, logo_url, color_palette, fonts, tone_of_voice, references_url, canva_url, updated_at)
-     values ($1,$2,$3,$4,$5,$6,$7, now())
+    `insert into brand_kits (client_id, logo_url, color_palette, fonts, tone_of_voice, references_url, canva_url,
+       ideal_audience, star_products, differentiators, banned_words, historical_results, updated_at)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12, now())
      on conflict (client_id) do update set
-       logo_url=$2, color_palette=$3, fonts=$4, tone_of_voice=$5, references_url=$6, canva_url=$7, updated_at=now()`,
-    [client_id, logo_url, color_palette, fonts, tone_of_voice, references_url, canva_url]
+       logo_url=$2, color_palette=$3, fonts=$4, tone_of_voice=$5, references_url=$6, canva_url=$7,
+       ideal_audience=$8, star_products=$9, differentiators=$10, banned_words=$11, historical_results=$12, updated_at=now()`,
+    [client_id, logo_url, color_palette, fonts, tone_of_voice, references_url, canva_url,
+      ideal_audience, star_products, differentiators, banned_words, historical_results]
   );
 
   revalidatePath(`/clients/${client_id}`);
